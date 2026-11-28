@@ -1,6 +1,6 @@
 /* Khoroch Kori service worker — cache-first for the app shell,
    network-first (with cache fallback) for Google Fonts. */
-var CACHE = "khoroch-kori-v2";
+var CACHE = "khoroch-kori-v3";
 var CORE = ["./", "index.html", "manifest.webmanifest",
             "icons/icon-192.png", "icons/icon-512.png", "firebase-config.js"];
 
