@@ -1,0 +1,26 @@
+{
+  "name": "Khoroch Kori",
+  "short_name": "Khoroch Kori",
+  "description": "Khoroch Kori — প্রতিদিনের খরচের হিসাব। Your everyday expense tracker.",
+  "lang": "bn",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef3f1",
+  "theme_color": "#0b6b4f",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
