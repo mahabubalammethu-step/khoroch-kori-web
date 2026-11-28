@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#0b6b4f">
 <meta name="description" content="Khoroch Kori — প্রতিদিনের খরচের হিসাব। Your everyday expense tracker.">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="firebase-config.js"></script>
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -150,6 +151,36 @@ input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;borde
 .install-card .btn.block{margin-top:0}
 .install-done{color:var(--ok);font-weight:700;margin:12px 0 0}
 .install-card .steps{margin:12px 0 0}
+
+/* --- v2: login gate, profile, custom budget, runway --- */
+.top{flex-wrap:wrap}
+#loginGate{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+#loginGate[hidden]{display:none}
+.login-card{max-width:380px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px 22px;text-align:center}
+.login-card img{width:96px;height:96px;object-fit:contain}
+.login-card h1{margin:10px 0 4px;font-size:26px}
+.login-card p{color:var(--muted);margin:6px 0 18px}
+.google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:99px;padding:12px 16px;font-weight:700;min-height:48px}
+.google-btn svg{flex:none}
+.guest-link{display:inline-block;margin-top:16px;background:none;border:0;color:var(--brand);font-weight:600;text-decoration:underline;min-height:44px}
+.fb-msg{margin-top:14px;font-size:13px;color:var(--muted);background:var(--accent-soft);border-radius:12px;padding:10px 12px;text-align:left}
+.profile-chip{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--line);border-radius:99px;padding:4px 12px 4px 4px;font-weight:700;min-height:40px;color:var(--ink)}
+.profile-chip img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.acc-head{display:flex;align-items:center;gap:12px}
+.acc-head img{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--surface2)}
+.acc-head .nm{font-weight:700;font-size:17px}
+.acc-head .em{color:var(--muted);font-size:13px;word-break:break-all}
+.big-out{font-size:26px;font-weight:800;color:var(--brand);margin:6px 0;line-height:1.3}
+.statline{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.statline div{flex:1;min-width:90px;background:var(--surface2);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--muted)}
+.statline b{display:block;font-size:16px;color:var(--ink)}
+.meter{height:10px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;background:var(--brand)}
+.meter.over i{background:var(--danger)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.kv:last-child{border-bottom:0}
+.kv b{white-space:nowrap}
+.hint{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -159,6 +190,21 @@ input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;borde
   <h1>Khoroch kori</h1>
   <p id="splashSub">তোমার প্রতিদিনের খরচের হিসাব</p>
   <div class="loadbar"><i></i></div>
+</div>
+
+
+<div id="loginGate">
+  <div class="login-card">
+    <img src="icons/icon-512.png" alt="Khoroch kori logo">
+    <h1>Khoroch kori</h1>
+    <p data-i="loginSub">তোমার প্রতিদিনের খরচের হিসাব — নিজের অ্যাকাউন্টে সেভ রাখো</p>
+    <button class="google-btn" id="googleBtn" type="button">
+      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+      <span data-i="googleBtn">Continue with Google</span>
+    </button>
+    <p class="fb-msg" id="fbSetupMsg" hidden data-i="fbPending">Google লগইন এখনো সেটআপ হয়নি — Firebase সেটআপ বাকি আছে। আপাতত Guest হিসেবে চালাতে পারো, তোমার হিসাব ফোনেই সেভ থাকবে।</p>
+    <button class="guest-link" id="guestBtn" type="button" data-i="guestBtn">Guest হিসেবে চালাও · Continue as guest</button>
+  </div>
 </div>
 
 <div class="wrap">
@@ -172,6 +218,10 @@ input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;borde
       <button id="langBn" class="on" type="button">বাংলা</button>
       <button id="langEn" type="button">EN</button>
     </div>
+    <button class="profile-chip" id="profileChip" type="button" hidden>
+      <img id="profileChipImg" src="icons/icon-192.png" alt="">
+      <span id="profileChipName">Guest</span>
+    </button>
   </header>
 
   <div class="card install-card" id="installCard">
@@ -230,6 +280,43 @@ input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;borde
       <button class="btn secondary block" id="cancelEdit" type="button" hidden data-i="cancel">বাতিল</button>
     </section>
 
+    <section class="card" id="customBudgetCard">
+      <h2 data-i="cbTitle">কাস্টম বাজেট · Custom Budget</h2>
+      <label for="cbAmount" data-i="cbAmount">বাজেটের টাকা (৳)</label>
+      <input id="cbAmount" type="number" min="0" inputmode="decimal" placeholder="1800">
+      <label for="cbMode" data-i="cbMode">সময়কাল · Period</label>
+      <select id="cbMode">
+        <option value="month" data-i="cbModeMonth">মাসের বাকি দিনগুলো</option>
+        <option value="days" data-i="cbModeDays">নির্দিষ্ট দিনের সংখ্যা</option>
+        <option value="range" data-i="cbModeRange">তারিখ থেকে তারিখ</option>
+      </select>
+      <div id="cbDaysRow" hidden>
+        <label for="cbDays" data-i="cbDays">কত দিনের জন্য?</label>
+        <input id="cbDays" type="number" min="1" inputmode="numeric" placeholder="7">
+      </div>
+      <div class="row2" id="cbRangeRow" hidden>
+        <div><label for="cbStart" data-i="cbStart">শুরুর তারিখ</label><input id="cbStart" type="date"></div>
+        <div><label for="cbEnd" data-i="cbEnd">শেষ তারিখ</label><input id="cbEnd" type="date"></div>
+      </div>
+      <div class="row2">
+        <button class="btn block" id="cbSave" type="button" data-i="cbSave">কাস্টম বাজেট সেভ করো</button>
+        <button class="btn secondary block" id="cbClear" type="button" data-i="cbClear">মুছে ফেলো</button>
+      </div>
+      <div id="cbOut" style="margin-top:10px"></div>
+    </section>
+
+    <section class="card" id="runwayCard">
+      <h2 data-i="rwTitle">টাকা কয়দিন চলবে? · How long will it last?</h2>
+      <div class="row2">
+        <div><label for="rwMoney" data-i="rwMoney">হাতে এখন কত টাকা আছে? (৳)</label><input id="rwMoney" type="number" min="0" inputmode="decimal" placeholder="1800"></div>
+        <div><label for="rwDaily" data-i="rwDaily">দিনে গড়ে কত খরচ করো? (৳)</label><input id="rwDaily" type="number" min="0" inputmode="decimal" placeholder="300"></div>
+      </div>
+      <label for="rwTarget" data-i="rwTarget">কোন তারিখ পর্যন্ত চালাতে চাও? (ঐচ্ছিক)</label>
+      <input id="rwTarget" type="date">
+      <div id="rwOut" style="margin-top:10px"></div>
+      <p class="hint" data-i="rwHint">দৈনিক খরচ শেষ ৭ দিনের হিসাব থেকে অটো বসে — চাইলে বদলে নিতে পারো।</p>
+    </section>
+
     <section class="card">
       <h2 data-i="recent">সাম্প্রতিক হিসাব</h2>
       <div id="recentList"></div>
@@ -267,6 +354,32 @@ input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;borde
 
   <!-- SETTINGS -->
   <section id="view-set" class="view">
+    <div class="card" id="accountCard">
+      <h2 data-i="accountTitle">অ্যাকাউন্ট · Account</h2>
+      <div id="accLoggedOut">
+        <p class="muted" data-i="accountOut">এখন Guest হিসেবে চালাচ্ছো — হিসাব শুধু এই ফোনেই আছে। Google দিয়ে লগইন করলে তোমার হিসাব তোমার অ্যাকাউন্টে সেভ থাকবে, অন্য ফোনেও পাবে।</p>
+        <button class="google-btn" id="googleBtnSet" type="button">
+          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+          <span data-i="googleBtn">Continue with Google</span>
+        </button>
+        <p class="fb-msg" id="fbSetupMsgSet" hidden data-i="fbPending">Google লগইন এখনো সেটআপ হয়নি — Firebase সেটআপ বাকি আছে। আপাতত Guest হিসেবে চালাতে পারো, তোমার হিসাব ফোনেই সেভ থাকবে।</p>
+      </div>
+      <div id="accLoggedIn" hidden>
+        <div class="acc-head">
+          <img id="accAvatar" src="icons/icon-192.png" alt="">
+          <div><div class="nm" id="accName"></div><div class="em" id="accEmail"></div></div>
+        </div>
+        <div class="statline" id="accSummary"></div>
+        <button class="btn secondary block" id="logoutBtn" type="button" data-i="logoutBtn" style="margin-top:12px">লগআউট · Log out</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i="cbTitle">কাস্টম বাজেট · Custom Budget</h2>
+      <p class="muted" data-i="cbGoText">নিজের মতো করে বাজেট বসাও — কত টাকা, কয়দিনের জন্য — আর দেখো দিনে কত খরচ করতে পারবে।</p>
+      <button class="btn block" id="cbGoBtn" type="button" data-i="cbGoBtn">কাস্টম বাজেট সেট করো →</button>
+    </div>
+
     <div class="card">
       <h2 data-i="budgetSet">মাসের বাজেট</h2>
       <label for="budgetInput" data-i="budgetLabel">বাজেট (৳) — দৈনিক লিমিট অটো হিসাব হবে</label>
@@ -332,19 +445,26 @@ input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;borde
 (function(){
 "use strict";
 var T = {
- bn:{tagline:"প্রতিদিনের খরচের হিসাব",remTitle:"আজকের হিসাব করেছো?",remBtn:"যোগ করো",monthLeft:"এই মাসে বাকি আছে",budget:"মাসের বাজেট",spent:"এই মাসে খরচ",income:"এই মাসে আয়",today:"আজকের খরচ",dailyLimit:"দৈনিক লিমিট",week:"এই সপ্তাহে খরচ",addTitle:"খরচ / আয় যোগ করো",editTitle:"হিসাব এডিট করো",expense:"খরচ",incomeWord:"আয়",amount:"টাকার পরিমাণ (৳)",date:"তারিখ",category:"ক্যাটাগরি",note:"নোট (ঐচ্ছিক)",save:"যোগ করো",saveEdit:"সেভ করো",cancel:"বাতিল",recent:"সাম্প্রতিক হিসাব",chartTitle:"শেষ ৭ দিনের খরচ",catTitle:"ক্যাটাগরি অনুযায়ী এই মাস",budgetSet:"মাসের বাজেট",budgetLabel:"বাজেট (৳) — দৈনিক লিমিট অটো হিসাব হবে",budgetSave:"বাজেট সেভ করো",catSet:"ক্যাটাগরি",catAdd:"ক্যাটাগরি যোগ করো",soundTitle:"অ্যালার্ট সাউন্ড",soundText:"লিমিট পার হলে একই দুই-টোন চাইম বাজবে।",soundTest:"সাউন্ড টেস্ট করো",backupTitle:"ব্যাকআপ — ডাউনলোড / রিস্টোর",backupText:"তোমার হিসাব এখন ফোনেই সেভ থাকে (অ্যাপ বন্ধ করলেও যাবে না)। বাড়তি নিরাপত্তার জন্য ব্যাকআপ ফাইল ডাউনলোড করে রাখো, পরে রিস্টোর করলেই সব ফিরে আসবে।",restore:"ব্যাকআপ ফাইল থেকে রিস্টোর (JSON)",installTitle:"ফোনে ইনস্টল করো",st1:"এই পেজটা ফোনের Chrome ব্রাউজারে খোলো",st2:"Chrome-এর ⋮ মেনুতে চাপ দাও",st3:"“Add to Home screen / Install app” বেছে নাও",st4:"হোম স্ক্রিনে Khoroch kori-এর ওয়ালেট লোগোসহ আইকন আসবে — পুরোনো Muse লোগোর শর্টকাট থাকলে আগে মুছে দাও",installNote:"এটা ওয়েব অ্যাপ — ব্রাউজার থেকেই সরাসরি ইনস্টল হয়, সার্ভার লগইনও নেই। উপরের বোতামে চাপ দিলে হোম স্ক্রিনে অ্যাপ হিসেবে ইনস্টল হবে, আর তোমার হিসাব ফোনেই সেভ থাকবে।",installBtn:"⬇ অ্যাপ ডাউনলোড করো · Install App",installDone:"ইনস্টল করা আছে ✓ — হোম স্ক্রিনের আইকন থেকে খুললেই চলবে, বারবার ওয়েবসাইট খুঁজতে হবে না।",installHow1:"Android Chrome: ⋮ মেনু > “Add to Home screen / Install app” চাপ দাও",installHow2:"iPhone Safari: Share বোতাম > “Add to Home Screen” চাপ দাও",tabHome:"হোম",tabChart:"চার্ট",tabCal:"ক্যালেন্ডার",tabSet:"সেটিংস",empty:"এখনো কোনো হিসাব নেই। উপরে প্রথম খরচটা যোগ করো।",emptyDay:"এই দিনে কোনো হিসাব নেই।",overDaily:"আজকের খরচ দৈনিক লিমিট পার হয়ে গেছে!",overWeek:"এই সপ্তাহের খরচ সাপ্তাহিক লিমিট পার হয়ে গেছে!",overMonth:"এই মাসের খরচ মাসের বাজেট পার হয়ে গেছে!",needAmount:"আগে টাকার পরিমাণ লেখো",added:"যোগ হয়েছে ✓",updated:"আপডেট হয়েছে ✓",deleted:"মুছে ফেলা হয়েছে",budgetSaved:"বাজেট সেভ হয়েছে ✓",restored:"ব্যাকআপ রিস্টোর হয়েছে ✓",restoreFail:"ফাইলটা পড়া যায়নি",ofBudget:"বাজেটের",spentWord:"খরচ হয়েছে",remTextA:"আজ এখন পর্যন্ত খরচ:",remTextB:"কিছু বাকি থাকলে এখনই যোগ করে নাও।",limitLine:"লাল বার = দৈনিক লিমিটের বেশি খরচ। দৈনিক লিমিট:"},
- en:{tagline:"Your everyday expense tracker",remTitle:"Did you track today?",remBtn:"Add now",monthLeft:"Left this month",budget:"Monthly budget",spent:"Spent this month",income:"Income this month",today:"Spent today",dailyLimit:"Daily limit",week:"Spent this week",addTitle:"Add expense / income",editTitle:"Edit entry",expense:"Expense",incomeWord:"Income",amount:"Amount (৳)",date:"Date",category:"Category",note:"Note (optional)",save:"Add",saveEdit:"Save changes",cancel:"Cancel",recent:"Recent entries",chartTitle:"Last 7 days spending",catTitle:"This month by category",budgetSet:"Monthly budget",budgetLabel:"Budget (৳) — daily limit is calculated automatically",budgetSave:"Save budget",catSet:"Categories",catAdd:"Add category",soundTitle:"Alert sound",soundText:"The same two-tone chime plays when a limit is crossed.",soundTest:"Test sound",backupTitle:"Backup — download / restore",backupText:"Your entries are now saved on your phone (they stay even after closing the app). For extra safety, download a backup file — restore it any time to get everything back.",restore:"Restore from a backup file (JSON)",installTitle:"Install on your phone",st1:"Open this page in Chrome on your phone",st2:"Tap Chrome's ⋮ menu",st3:"Choose “Add to Home screen / Install app”",st4:"The Khoroch kori wallet logo will appear on your home screen — delete any old Muse-logo shortcut first",installNote:"This is a web app — it installs straight from your browser, with no server login. Tap the button above to install it on your home screen; your records stay saved on your phone.",installBtn:"⬇ Install App · অ্যাপ ডাউনলোড করো",installDone:"Installed ✓ — open it from your home-screen icon, no need to search for the website again.",installHow1:"Android Chrome: ⋮ menu > “Add to Home screen / Install app”",installHow2:"iPhone Safari: Share button > “Add to Home Screen”",tabHome:"Home",tabChart:"Chart",tabCal:"Calendar",tabSet:"Settings",empty:"No entries yet. Add your first expense above.",emptyDay:"No entries on this day.",overDaily:"Today's spending crossed the daily limit!",overWeek:"This week's spending crossed the weekly limit!",overMonth:"This month's spending crossed the monthly budget!",needAmount:"Enter an amount first",added:"Added ✓",updated:"Updated ✓",deleted:"Deleted",budgetSaved:"Budget saved ✓",restored:"Backup restored ✓",restoreFail:"Could not read that file",ofBudget:"of budget",spentWord:"spent",remTextA:"Spent so far today:",remTextB:"Add anything that's left.",limitLine:"Red bar = over the daily limit. Daily limit:"}
+ bn:{tagline:"প্রতিদিনের খরচের হিসাব",remTitle:"আজকের হিসাব করেছো?",remBtn:"যোগ করো",monthLeft:"এই মাসে বাকি আছে",budget:"মাসের বাজেট",spent:"এই মাসে খরচ",income:"এই মাসে আয়",today:"আজকের খরচ",dailyLimit:"দৈনিক লিমিট",week:"এই সপ্তাহে খরচ",addTitle:"খরচ / আয় যোগ করো",editTitle:"হিসাব এডিট করো",expense:"খরচ",incomeWord:"আয়",amount:"টাকার পরিমাণ (৳)",date:"তারিখ",category:"ক্যাটাগরি",note:"নোট (ঐচ্ছিক)",save:"যোগ করো",saveEdit:"সেভ করো",cancel:"বাতিল",recent:"সাম্প্রতিক হিসাব",chartTitle:"শেষ ৭ দিনের খরচ",catTitle:"ক্যাটাগরি অনুযায়ী এই মাস",budgetSet:"মাসের বাজেট",budgetLabel:"বাজেট (৳) — দৈনিক লিমিট অটো হিসাব হবে",budgetSave:"বাজেট সেভ করো",catSet:"ক্যাটাগরি",catAdd:"ক্যাটাগরি যোগ করো",soundTitle:"অ্যালার্ট সাউন্ড",soundText:"লিমিট পার হলে একই দুই-টোন চাইম বাজবে।",soundTest:"সাউন্ড টেস্ট করো",backupTitle:"ব্যাকআপ — ডাউনলোড / রিস্টোর",backupText:"তোমার হিসাব এখন ফোনেই সেভ থাকে (অ্যাপ বন্ধ করলেও যাবে না)। বাড়তি নিরাপত্তার জন্য ব্যাকআপ ফাইল ডাউনলোড করে রাখো, পরে রিস্টোর করলেই সব ফিরে আসবে।",restore:"ব্যাকআপ ফাইল থেকে রিস্টোর (JSON)",installTitle:"ফোনে ইনস্টল করো",st1:"এই পেজটা ফোনের Chrome ব্রাউজারে খোলো",st2:"Chrome-এর ⋮ মেনুতে চাপ দাও",st3:"“Add to Home screen / Install app” বেছে নাও",st4:"হোম স্ক্রিনে Khoroch kori-এর ওয়ালেট লোগোসহ আইকন আসবে — পুরোনো Muse লোগোর শর্টকাট থাকলে আগে মুছে দাও",installNote:"এটা ওয়েব অ্যাপ — ব্রাউজার থেকেই সরাসরি ইনস্টল হয়। চাইলে Google দিয়ে লগইন করে হিসাব নিজের অ্যাকাউন্টে সেভ রাখতে পারো, না করলেও Guest হিসেবে চলবে।",installBtn:"⬇ অ্যাপ ডাউনলোড করো · Install App",installDone:"ইনস্টল করা আছে ✓ — হোম স্ক্রিনের আইকন থেকে খুললেই চলবে, বারবার ওয়েবসাইট খুঁজতে হবে না।",installHow1:"Android Chrome: ⋮ মেনু > “Add to Home screen / Install app” চাপ দাও",installHow2:"iPhone Safari: Share বোতাম > “Add to Home Screen” চাপ দাও",tabHome:"হোম",tabChart:"চার্ট",tabCal:"ক্যালেন্ডার",tabSet:"সেটিংস",empty:"এখনো কোনো হিসাব নেই। উপরে প্রথম খরচটা যোগ করো।",emptyDay:"এই দিনে কোনো হিসাব নেই।",overDaily:"আজকের খরচ দৈনিক লিমিট পার হয়ে গেছে!",overWeek:"এই সপ্তাহের খরচ সাপ্তাহিক লিমিট পার হয়ে গেছে!",overMonth:"এই মাসের খরচ মাসের বাজেট পার হয়ে গেছে!",needAmount:"আগে টাকার পরিমাণ লেখো",added:"যোগ হয়েছে ✓",updated:"আপডেট হয়েছে ✓",deleted:"মুছে ফেলা হয়েছে",budgetSaved:"বাজেট সেভ হয়েছে ✓",restored:"ব্যাকআপ রিস্টোর হয়েছে ✓",restoreFail:"ফাইলটা পড়া যায়নি",ofBudget:"বাজেটের",spentWord:"খরচ হয়েছে",remTextA:"আজ এখন পর্যন্ত খরচ:",remTextB:"কিছু বাকি থাকলে এখনই যোগ করে নাও।",limitLine:"লাল বার = দৈনিক লিমিটের বেশি খরচ। দৈনিক লিমিট:",cbTitle:"কাস্টম বাজেট · Custom Budget",cbAmount:"বাজেটের টাকা (৳)",cbMode:"সময়কাল · Period",cbModeMonth:"মাসের বাকি দিনগুলো",cbModeDays:"নির্দিষ্ট দিনের সংখ্যা",cbModeRange:"তারিখ থেকে তারিখ",cbDays:"কত দিনের জন্য?",cbStart:"শুরুর তারিখ",cbEnd:"শেষ তারিখ",cbSave:"কাস্টম বাজেট সেভ করো",cbClear:"মুছে ফেলো",cbSaved:"কাস্টম বাজেট সেভ হয়েছে ✓",cbCleared:"কাস্টম বাজেট মুছে ফেলা হয়েছে",cbNeedAmount:"আগে বাজেটের টাকা লেখো",cbDaysLeft:"দিন বাকি",cbMoneyLeft:"টাকা বাকি",cbPerDay:"দিনে খরচ করতে পারবে",cbSpentSoFar:"এই সময়ে খরচ হয়েছে",cbNoBudget:"এখনো কাস্টম বাজেট সেট করা হয়নি — উপরে টাকা আর সময়কাল বসিয়ে সেভ করো।",rwTitle:"টাকা কয়দিন চলবে? · How long will it last?",rwMoney:"হাতে এখন কত টাকা আছে? (৳)",rwDaily:"দিনে গড়ে কত খরচ করো? (৳)",rwTarget:"কোন তারিখ পর্যন্ত চালাতে চাও? (ঐচ্ছিক)",rwHint:"দৈনিক খরচ শেষ ৭ দিনের হিসাব থেকে অটো বসে — চাইলে বদলে নিতে পারো।",rwDays:"এই টাকায় {n} দিন চলবে",rwRunsOut:"টাকা শেষ হবে:",rwToLast:"এই তারিখ পর্যন্ত চালাতে দিনে {amt} করে খরচ করতে পারবে",rwNeed:"টাকার পরিমাণ আর দৈনিক খরচ লেখো",loginSub:"তোমার প্রতিদিনের খরচের হিসাব — নিজের অ্যাকাউন্টে সেভ রাখো",googleBtn:"Continue with Google",guestBtn:"Guest হিসেবে চালাও · Continue as guest",fbPending:"Google লগইন এখনো সেটআপ হয়নি — Firebase সেটআপ বাকি আছে। আপাতত Guest হিসেবে চালাতে পারো, তোমার হিসাব ফোনেই সেভ থাকবে।",accountTitle:"অ্যাকাউন্ট · Account",accountOut:"এখন Guest হিসেবে চালাচ্ছো — হিসাব শুধু এই ফোনেই আছে। Google দিয়ে লগইন করলে তোমার হিসাব তোমার অ্যাকাউন্টে সেভ থাকবে, অন্য ফোনেও পাবে।",logoutBtn:"লগআউট · Log out",guestMode:"Guest",welcomeBack:"স্বাগতম ✓",cbGoText:"নিজের মতো করে বাজেট বসাও — কত টাকা, কয়দিনের জন্য — আর দেখো দিনে কত খরচ করতে পারবে।",cbGoBtn:"কাস্টম বাজেট সেট করো →"},
+ en:{tagline:"Your everyday expense tracker",remTitle:"Did you track today?",remBtn:"Add now",monthLeft:"Left this month",budget:"Monthly budget",spent:"Spent this month",income:"Income this month",today:"Spent today",dailyLimit:"Daily limit",week:"Spent this week",addTitle:"Add expense / income",editTitle:"Edit entry",expense:"Expense",incomeWord:"Income",amount:"Amount (৳)",date:"Date",category:"Category",note:"Note (optional)",save:"Add",saveEdit:"Save changes",cancel:"Cancel",recent:"Recent entries",chartTitle:"Last 7 days spending",catTitle:"This month by category",budgetSet:"Monthly budget",budgetLabel:"Budget (৳) — daily limit is calculated automatically",budgetSave:"Save budget",catSet:"Categories",catAdd:"Add category",soundTitle:"Alert sound",soundText:"The same two-tone chime plays when a limit is crossed.",soundTest:"Test sound",backupTitle:"Backup — download / restore",backupText:"Your entries are now saved on your phone (they stay even after closing the app). For extra safety, download a backup file — restore it any time to get everything back.",restore:"Restore from a backup file (JSON)",installTitle:"Install on your phone",st1:"Open this page in Chrome on your phone",st2:"Tap Chrome's ⋮ menu",st3:"Choose “Add to Home screen / Install app”",st4:"The Khoroch kori wallet logo will appear on your home screen — delete any old Muse-logo shortcut first",installNote:"This is a web app — it installs straight from your browser. You can sign in with Google to save your entries in your account, or keep using it as Guest.",installBtn:"⬇ Install App · অ্যাপ ডাউনলোড করো",installDone:"Installed ✓ — open it from your home-screen icon, no need to search for the website again.",installHow1:"Android Chrome: ⋮ menu > “Add to Home screen / Install app”",installHow2:"iPhone Safari: Share button > “Add to Home Screen”",tabHome:"Home",tabChart:"Chart",tabCal:"Calendar",tabSet:"Settings",empty:"No entries yet. Add your first expense above.",emptyDay:"No entries on this day.",overDaily:"Today's spending crossed the daily limit!",overWeek:"This week's spending crossed the weekly limit!",overMonth:"This month's spending crossed the monthly budget!",needAmount:"Enter an amount first",added:"Added ✓",updated:"Updated ✓",deleted:"Deleted",budgetSaved:"Budget saved ✓",restored:"Backup restored ✓",restoreFail:"Could not read that file",ofBudget:"of budget",spentWord:"spent",remTextA:"Spent so far today:",remTextB:"Add anything that's left.",limitLine:"Red bar = over the daily limit. Daily limit:",cbTitle:"Custom Budget · কাস্টম বাজেট",cbAmount:"Budget amount (৳)",cbMode:"Period",cbModeMonth:"Rest of this month",cbModeDays:"A number of days",cbModeRange:"From date to date",cbDays:"For how many days?",cbStart:"Start date",cbEnd:"End date",cbSave:"Save custom budget",cbClear:"Clear",cbSaved:"Custom budget saved ✓",cbCleared:"Custom budget cleared",cbNeedAmount:"Enter the budget amount first",cbDaysLeft:"days left",cbMoneyLeft:"money left",cbPerDay:"you can spend per day",cbSpentSoFar:"spent in this period",cbNoBudget:"No custom budget set yet — enter an amount and period above, then save.",rwTitle:"How long will it last? · টাকা কয়দিন চলবে?",rwMoney:"Money in hand now (৳)",rwDaily:"Average spend per day (৳)",rwTarget:"Last until which date? (optional)",rwHint:"Daily spend is auto-filled from your last 7 days — you can change it.",rwDays:"This money will last {n} days",rwRunsOut:"Money runs out:",rwToLast:"To last until that date you can spend {amt} per day",rwNeed:"Enter the money and daily spend first",loginSub:"Your everyday expense tracker — keep it saved in your own account",googleBtn:"Continue with Google",guestBtn:"Continue as guest · Guest হিসেবে চালাও",fbPending:"Google sign-in is not set up yet — Firebase setup is pending. You can continue as guest for now; your entries stay saved on your phone.",accountTitle:"Account · অ্যাকাউন্ট",accountOut:"You're using Guest mode — entries live only on this phone. Sign in with Google to save them in your account and get them on any phone.",logoutBtn:"Log out · লগআউট",guestMode:"Guest",welcomeBack:"Welcome back ✓",cbGoText:"Set a budget your way — how much money, for how many days — and see how much you can spend per day.",cbGoBtn:"Set custom budget →"}
 };
 var CATS0=[["খাবার","Food"],["যাতায়াত","Transport"],["কেনাকাটা","Shopping"],["বিল","Bills"],["পড়াশোনা","Education"],["স্বাস্থ্য","Health"],["অন্যান্য","Other"]];
-var state={lang:"bn",budget:7000,txns:[],cats:CATS0.slice(),type:"expense",editId:null,sound:true,calOff:0,selDay:null};
+var state={lang:"bn",budget:7000,txns:[],cats:CATS0.slice(),type:"expense",editId:null,sound:true,calOff:0,selDay:null,customBudget:null,calc:{money:"",daily:"",target:""},authMode:null};
 /* --- Persistence (added for the app): save entries/budget/categories to localStorage --- */
 var LSKEY="khoroch-kori-v1";
-function saveState(){try{localStorage.setItem(LSKEY,JSON.stringify({lang:state.lang,budget:state.budget,txns:state.txns,cats:state.cats,sound:state.sound}))}catch(e){}}
-function loadState(){try{var raw=localStorage.getItem(LSKEY);if(!raw)return;var d=JSON.parse(raw);if(!d||typeof d!=="object")return;if(d.lang==="bn"||d.lang==="en")state.lang=d.lang;if(typeof d.budget==="number"&&d.budget>=0)state.budget=d.budget;if(Array.isArray(d.txns))state.txns=d.txns;if(Array.isArray(d.cats)&&d.cats.length)state.cats=d.cats;if(typeof d.sound==="boolean")state.sound=d.sound}catch(e){}}
+function saveState(){try{localStorage.setItem(LSKEY,JSON.stringify({lang:state.lang,budget:state.budget,txns:state.txns,cats:state.cats,sound:state.sound,customBudget:state.customBudget||null,calc:state.calc||{money:"",daily:"",target:""},authMode:state.authMode||null}))}catch(e){}try{if(window.__kkCloudPush)window.__kkCloudPush()}catch(e){}}
+function loadState(){try{var raw=localStorage.getItem(LSKEY);if(!raw)return;var d=JSON.parse(raw);if(!d||typeof d!=="object")return;if(d.lang==="bn"||d.lang==="en")state.lang=d.lang;if(typeof d.budget==="number"&&d.budget>=0)state.budget=d.budget;if(Array.isArray(d.txns))state.txns=d.txns;if(Array.isArray(d.cats)&&d.cats.length)state.cats=d.cats;if(typeof d.sound==="boolean")state.sound=d.sound;if(d.customBudget&&typeof d.customBudget==="object"&&typeof d.customBudget.amount==="number")state.customBudget=d.customBudget;if(d.calc&&typeof d.calc==="object")state.calc={money:d.calc.money||"",daily:d.calc.daily||"",target:d.calc.target||""};if(d.authMode==="guest"||d.authMode==="google")state.authMode=d.authMode}catch(e){}}
 loadState();
 try{if(document.getElementById("budgetInput"))document.getElementById("budgetInput").value=state.budget;if(document.getElementById("soundToggle"))document.getElementById("soundToggle").textContent=state.sound?"🔔 ON":"🔕 OFF"}catch(e){}
 var $=function(id){return document.getElementById(id)};
 function t(k){return T[state.lang][k]||k}
+/* --- Auth gate (guest / Google) --- */
+var AUTHKEY="khoroch-kori-auth";
+function authMode(){try{return localStorage.getItem(AUTHKEY)||state.authMode||null}catch(e){return state.authMode||null}}
+function setAuthMode(m){state.authMode=m;try{localStorage.setItem(AUTHKEY,m)}catch(e){}saveState()}
+function showGate(show){var g=$("loginGate");if(g)g.hidden=!show;var chip=$("profileChip");if(chip)chip.hidden=show}
+function fillChipFromCache(){try{var p=JSON.parse(localStorage.getItem("khoroch-kori-profile")||"null");if(p&&p.name){var n=$("profileChipName");if(n)n.textContent=p.name;var im=$("profileChipImg");if(im&&p.photo)im.src=p.photo}}catch(e){}}
+if(authMode()==="guest"||authMode()==="google"){showGate(false);if(authMode()==="guest"){var gn=$("profileChipName");if(gn)gn.textContent=t("guestMode")}else{fillChipFromCache()}}else{showGate(true)}
 function catName(c){return state.lang==="bn"?c[0]:c[1]}
 function fmt(n){return "৳"+Number(n||0).toLocaleString("en-IN")}
 function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -389,6 +509,66 @@ function txnRow(x){
  row.appendChild(d);row.appendChild(mid);row.appendChild(amt);row.appendChild(acts);
  return row;
 }
+
+/* --- Custom budget + runway calculator --- */
+function cbPeriod(){
+  var cb=state.customBudget;if(!cb||!cb.amount)return null;
+  var today=new Date();today.setHours(0,0,0,0);
+  var start,end;
+  if(cb.mode==="range"&&cb.start&&cb.end){start=new Date(cb.start+"T00:00:00");end=new Date(cb.end+"T00:00:00")}
+  else if(cb.mode==="days"&&cb.days>0){start=today;end=new Date(today);end.setDate(end.getDate()+cb.days-1)}
+  else{start=new Date(today.getFullYear(),today.getMonth(),1);end=new Date(today.getFullYear(),today.getMonth()+1,0)}
+  if(end<start)return null;
+  return {start:start,end:end};
+}
+function daysBetween(a,b){return Math.round((b-a)/86400000)}
+function cbStats(){
+  var p=cbPeriod();if(!p)return null;
+  var s=dstr(p.start),e=dstr(p.end);
+  var spent=sumWhere(function(x){return isExp(x)&&x.date>=s&&x.date<=e});
+  var today=new Date();today.setHours(0,0,0,0);
+  var left=today>p.end?0:Math.max(0,daysBetween(today,p.end)+1);
+  var moneyLeft=state.customBudget.amount-spent;
+  return {start:s,end:e,spent:spent,left:left,moneyLeft:moneyLeft,perDay:left>0?Math.max(0,Math.round(moneyLeft/left)):0,totalDays:daysBetween(p.start,p.end)+1};
+}
+function avgDaily7(){
+  var tot=0;for(var i=0;i<7;i++){var d=new Date();d.setDate(d.getDate()-i);tot+=sumWhere(function(x){return isExp(x)&&x.date===dstr(d)})}
+  return Math.round(tot/7);
+}
+function fmtDate(ds){try{var d=new Date(ds+"T00:00:00");return d.toLocaleDateString(state.lang==="bn"?"bn-BD":"en-GB",{day:"numeric",month:"short",year:"numeric"})}catch(e){return ds}}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function renderCustom(){
+  var out=$("cbOut");if(!out)return;
+  var cb=state.customBudget,st=cbStats();
+  if(!cb||!cb.amount||!st){out.innerHTML='<p class="hint">'+esc(t("cbNoBudget"))+"</p>";return}
+  var pct=cb.amount?Math.min(100,Math.round(st.spent/cb.amount*100)):0;
+  out.innerHTML='<div class="kv"><span>'+esc(t("cbDaysLeft"))+'</span><b>'+st.left+" "+esc(state.lang==="bn"?"দিন":"days")+"</b></div>"
+    +'<div class="kv"><span>'+esc(t("cbSpentSoFar"))+'</span><b>'+fmt(st.spent)+"</b></div>"
+    +'<div class="kv"><span>'+esc(t("cbMoneyLeft"))+'</span><b>'+fmt(st.moneyLeft)+"</b></div>"
+    +'<div class="kv"><span>'+esc(t("cbPerDay"))+'</span><b>'+fmt(st.perDay)+"</b></div>"
+    +'<div class="meter'+(st.spent>cb.amount?" over":"")+'"><i style="width:'+pct+'%"></i></div>'
+    +'<p class="hint">'+esc(fmtDate(st.start))+" — "+esc(fmtDate(st.end))+" • "+pct+"%</p>";
+}
+var rwDailyTouched=false;
+function renderRunway(){
+  var out=$("rwOut");if(!out)return;
+  var avg=avgDaily7();
+  var dailyEl=$("rwDaily");
+  if(!rwDailyTouched&&dailyEl&&!dailyEl.value&&avg>0&&document.activeElement!==dailyEl){dailyEl.value=avg;state.calc.daily=String(avg)}
+  var money=parseFloat(state.calc.money),daily=parseFloat(state.calc.daily)||avg;
+  if(!money||money<=0||!daily||daily<=0){out.innerHTML="";return}
+  var days=Math.floor(money/daily);
+  var runOut=new Date();runOut.setDate(runOut.getDate()+days);
+  var html='<div class="big-out">'+esc(t("rwDays").replace("{n}",String(days)))+"</div>"
+    +'<div class="kv"><span>'+esc(t("rwRunsOut"))+'</span><b>'+esc(fmtDate(dstr(runOut)))+"</b></div>";
+  var tgt=state.calc.target;
+  if(tgt){var td=new Date(tgt+"T00:00:00");var today=new Date();today.setHours(0,0,0,0);
+    var n=Math.max(1,daysBetween(today,td)+1);
+    html+='<p class="hint">'+esc(t("rwToLast").replace("{amt}",fmt(Math.round(money/n))))+"</p>";}
+  out.innerHTML=html;
+}
+function syncCbRows(){var m=$("cbMode").value;$("cbDaysRow").hidden=m!=="days";$("cbRangeRow").hidden=m!=="range"}
+
 function render(){
  saveState();
  var mk=nowMonth(),dl=dailyLimit(),ts=todayStr();
@@ -420,7 +600,7 @@ function render(){
  var sorted=state.txns.slice().sort(function(a,b){return b.date.localeCompare(a.date)||b.id-a.id}).slice(0,30);
  if(!sorted.length){list.innerHTML='<div class="empty">'+t("empty")+"</div>"}
  sorted.forEach(function(x){list.appendChild(txnRow(x))});
- renderChart(dl);renderCal();
+ renderChart(dl);renderCal();renderCustom();renderRunway();
 }
 function renderChart(dl){
  var bars=$("bars");bars.innerHTML="";
@@ -501,6 +681,25 @@ document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener
 $("calPrev").addEventListener("click",function(){state.calOff--;renderCal()});
 $("calNext").addEventListener("click",function(){state.calOff++;renderCal()});
 $("budgetSave").addEventListener("click",function(){var v=parseFloat($("budgetInput").value);if(v>=0){state.budget=v;toast(t("budgetSaved"));render()}});
+
+/* custom budget + runway inputs */
+$("cbMode").addEventListener("change",syncCbRows);
+$("cbSave").addEventListener("click",function(){
+  var amt=parseFloat($("cbAmount").value);
+  if(!amt||amt<=0){toast(t("cbNeedAmount"));$("cbAmount").focus();return}
+  var mode=$("cbMode").value;
+  state.customBudget={amount:amt,mode:mode,days:parseInt($("cbDays").value,10)||7,start:$("cbStart").value||"",end:$("cbEnd").value||""};
+  saveState();renderCustom();toast(t("cbSaved"));
+});
+$("cbClear").addEventListener("click",function(){state.customBudget=null;$("cbAmount").value="";saveState();renderCustom();toast(t("cbCleared"))});
+$("cbGoBtn").addEventListener("click",function(){switchView("home");var c=$("customBudgetCard");if(c)c.scrollIntoView({block:"start"});$("cbAmount").focus()});
+[["rwMoney","money"],["rwDaily","daily"],["rwTarget","target"]].forEach(function(pair){
+  $(pair[0]).addEventListener("input",function(){
+    if(pair[0]==="rwDaily")rwDailyTouched=true;
+    state.calc[pair[1]]=$(pair[0]).value;saveState();renderRunway();
+  });
+});
+
 $("catAdd").addEventListener("click",function(){var bn=$("newCatBn").value.trim(),en=$("newCatEn").value.trim();if(!bn&&!en)return;state.cats.push([bn||en,en||bn]);$("newCatBn").value="";$("newCatEn").value="";renderCats();render()});
 $("soundTest").addEventListener("click",function(){state.sound=true;$("soundToggle").textContent="🔔 ON";chime();saveState()});
 $("soundToggle").addEventListener("click",function(){state.sound=!state.sound;$("soundToggle").textContent=state.sound?"🔔 ON":"🔕 OFF";if(state.sound)chime();saveState()});
@@ -531,9 +730,118 @@ document.querySelectorAll(".install-btn").forEach(function(b){b.addEventListener
 })});
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 updateInstallUI();
+
+/* --- Guest mode + hooks for the Firebase module script --- */
+$("guestBtn").addEventListener("click",function(){setAuthMode("guest");showGate(false);var n=$("profileChipName");if(n)n.textContent=t("guestMode");toast(t("welcomeBack"))});
+$("profileChip").addEventListener("click",function(){switchView("set")});
+/* restore custom-budget + calculator inputs once (outputs refresh in render) */
+(function(){
+  var cb=state.customBudget;
+  if(cb){$("cbAmount").value=cb.amount||"";$("cbMode").value=cb.mode||"month";$("cbDays").value=cb.days||7;$("cbStart").value=cb.start||"";$("cbEnd").value=cb.end||""}
+  syncCbRows();
+  $("rwMoney").value=state.calc.money||"";$("rwDaily").value=state.calc.daily||"";$("rwTarget").value=state.calc.target||"";
+})();
+window.KK={state:state,render:render,saveState:saveState,applyLang:applyLang,loadState:loadState,showGate:showGate,setAuthMode:setAuthMode,toast:toast,fmt:fmt,fmtDate:fmtDate,sumWhere:sumWhere,isExp:isExp,monthKey:monthKey,nowMonth:nowMonth,t:t};
 $("fDate").value=todayStr();
 applyLang();
 setTimeout(function(){$("splash").classList.add("hide")},1500);
+})();
+</script>
+
+<script type="module">
+/* Khoroch Kori — Firebase Auth (Google) + Firestore sync. Optional:
+   without a real Firebase config the app still works fully as Guest. */
+var googleBtns=document.querySelectorAll("#googleBtn,#googleBtnSet");
+var fbMsgs=document.querySelectorAll("#fbSetupMsg,#fbSetupMsgSet");
+function showFbPending(){fbMsgs.forEach(function(el){el.hidden=false})}
+googleBtns.forEach(function(b){b.addEventListener("click",function(){
+  if(window.__kkSignIn){window.__kkSignIn().catch(function(){showFbPending()})}
+  else{showFbPending()}
+})});
+document.getElementById("logoutBtn").addEventListener("click",function(){
+  if(window.__kkSignOut){window.__kkSignOut()}
+  else{try{localStorage.removeItem("khoroch-kori-auth")}catch(e){}location.reload()}
+});
+(function(){
+  if(!window.FIREBASE_CONFIG||!window.FIREBASE_CONFIGURED){return}
+  var p=import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js").then(function(appMod){
+    return Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+    ]).then(function(mods){return {appMod:appMod,authMod:mods[0],fsMod:mods[1]}});
+  });
+  p.then(function(m){
+    var app=m.appMod.initializeApp(window.FIREBASE_CONFIG);
+    var auth=m.authMod.getAuth(app);
+    var db=m.fsMod.getFirestore(app);
+    var provider=new m.authMod.GoogleAuthProvider();
+    var currentUid=null, pushTimer=null;
+    window.__kkSignIn=function(){return m.authMod.signInWithPopup(auth,provider)};
+    window.__kkSignOut=function(){return m.authMod.signOut(auth).then(function(){try{localStorage.removeItem("khoroch-kori-auth");localStorage.removeItem("khoroch-kori-profile")}catch(e){}location.reload()})};
+    window.__kkCloudPush=function(){
+      if(!currentUid)return;
+      clearTimeout(pushTimer);
+      pushTimer=setTimeout(function(){
+        try{
+          var s=window.KK.state;
+          m.fsMod.setDoc(m.fsMod.doc(db,"users",currentUid),{txns:s.txns,budget:s.budget,cats:s.cats,customBudget:s.customBudget||null,calc:s.calc||null,lang:s.lang,updatedAt:m.fsMod.serverTimestamp()},{merge:true}).catch(function(){});
+        }catch(e){}
+      },800);
+    };
+    function updateAccSummary(){
+      var el=document.getElementById("accSummary");if(!el||!window.KK)return;
+      var s=window.KK.state;
+      var mk=window.KK.nowMonth();
+      var spent=window.KK.sumWhere(function(x){return window.KK.isExp(x)&&window.KK.monthKey(x.date)===mk});
+      var inc=window.KK.sumWhere(function(x){return !window.KK.isExp(x)&&window.KK.monthKey(x.date)===mk});
+      var left=s.budget-spent+inc;
+      el.innerHTML='<div>'+window.KK.t("spent")+'<b>'+window.KK.fmt(spent)+'</b></div><div>'+window.KK.t("income")+'<b>'+window.KK.fmt(inc)+'</b></div><div>'+window.KK.t("monthLeft")+'<b>'+window.KK.fmt(left)+'</b></div>';
+    }
+    function applyUser(u){
+      var gate=document.getElementById("loginGate");
+      var chip=document.getElementById("profileChip");
+      var chipImg=document.getElementById("profileChipImg");
+      var chipName=document.getElementById("profileChipName");
+      var out=document.getElementById("accLoggedOut"), inn=document.getElementById("accLoggedIn");
+      if(u){
+        currentUid=u.uid;
+        try{window.KK.setAuthMode("google")}catch(e){}
+        try{localStorage.setItem("khoroch-kori-profile",JSON.stringify({name:u.displayName||"",photo:u.photoURL||"",email:u.email||""}))}catch(e){}
+        if(gate)gate.hidden=true;
+        if(chip){chip.hidden=false;if(chipName)chipName.textContent=u.displayName||(u.email||"").split("@")[0]||"User";if(chipImg&&u.photoURL)chipImg.src=u.photoURL}
+        if(out)out.hidden=true;if(inn)inn.hidden=false;
+        var av=document.getElementById("accAvatar");if(av&&u.photoURL)av.src=u.photoURL;
+        var nm=document.getElementById("accName");if(nm)nm.textContent=u.displayName||"User";
+        var em=document.getElementById("accEmail");if(em)em.textContent=u.email||"";
+        m.fsMod.getDoc(m.fsMod.doc(db,"users",u.uid)).then(function(snap){
+          if(!window.KK)return;
+          var s=window.KK.state;
+          if(snap.exists()){
+            var d=snap.data()||{};
+            if(Array.isArray(d.txns)){
+              var seen={};s.txns.forEach(function(x){seen[x.id]=1});
+              d.txns.forEach(function(x){if(x&&x.id!=null&&!seen[x.id])s.txns.push(x)});
+            }
+            if(typeof d.budget==="number")s.budget=d.budget;
+            if(Array.isArray(d.cats)&&d.cats.length)s.cats=d.cats;
+            if(d.customBudget)s.customBudget=d.customBudget;
+            if(d.calc)s.calc=d.calc;
+            if(d.lang==="bn"||d.lang==="en")s.lang=d.lang;
+            window.KK.saveState();window.KK.render();window.KK.applyLang();
+          }else{
+            window.__kkCloudPush();
+          }
+          updateAccSummary();
+        }).catch(function(){updateAccSummary()});
+      }else{
+        currentUid=null;
+        if(out)out.hidden=false;if(inn)inn.hidden=true;
+        if(chip)chip.hidden=true;
+        if(gate&&window.KK&&window.KK.state.authMode!=="guest"){gate.hidden=false}
+      }
+    }
+    m.authMod.onAuthStateChanged(auth,function(u){applyUser(u);updateAccSummary()});
+  }).catch(function(){});
 })();
 </script>
 </body>
