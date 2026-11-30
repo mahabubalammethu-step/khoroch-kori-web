@@ -12,12 +12,12 @@
    dile app ekta Bangla message dekhabe, ar Guest mode puropuri cholbe.
    --------------------------------------------------------------- */
 window.FIREBASE_CONFIG = {
-  apiKey: "PASTE_YOUR_API_KEY_HERE",
-  authDomain: "PASTE_YOUR_PROJECT_ID_HERE.firebaseapp.com",
-  projectId: "PASTE_YOUR_PROJECT_ID_HERE",
-  storageBucket: "PASTE_YOUR_PROJECT_ID_HERE.appspot.com",
-  messagingSenderId: "PASTE_YOUR_MESSAGING_SENDER_ID_HERE",
-  appId: "PASTE_YOUR_APP_ID_HERE"
+  apiKey: "AIzaSyDFOBA95LpCPjyBo4e3G5O7P2Im0E47DlA",
+  authDomain: "khoroch-kori.firebaseapp.com",
+  projectId: "khoroch-kori",
+  storageBucket: "khoroch-kori.firebasestorage.app",
+  messagingSenderId: "966284022895",
+  appId: "1:966284022895:web:01195e2a7f506f3049e99a"
 };
 
 /* Config ashol na placeholder — eta app nije check kore. */
