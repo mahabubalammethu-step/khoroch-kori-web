@@ -146,6 +146,10 @@ input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;borde
 .filein{margin-top:8px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:99px;font-weight:600;z-index:40;opacity:0;pointer-events:none;transition:opacity .3s;max-width:92vw;text-align:center}
 .toast.show{opacity:1}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--surface2);color:var(--muted);white-space:nowrap}
+.sync-pill.ok{color:var(--ok);border-color:var(--ok)}
+.sync-pill.bad{color:#c0392b;border-color:#c0392b}
+.sync-pill[hidden]{display:none}
 @media (max-width:380px){.hero-grid{grid-template-columns:1fr 1fr}.catrow .cn{width:88px}}
 .install-card{border:2px solid var(--brand)}
 .install-card .btn.block{margin-top:0}
@@ -295,6 +299,7 @@ input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;borde
       <img id="profileChipImg" src="icons/icon-192.png" alt="" hidden>
       <span id="profileChipName">লগইন</span>
     </button>
+    <div class="sync-pill" id="syncPill" hidden></div>
   </header>
 
   <div class="card install-card" id="installCard">
@@ -550,7 +555,7 @@ input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;borde
 
     <div class="card">
       <h2 data-i="backupTitle">ব্যাকআপ — ডাউনলোড / রিস্টোর</h2>
-      <p class="muted" data-i="backupText">তোমার হিসাব এখন ফোনেই সেভ থাকে (অ্যাপ বন্ধ করলেও যাবে না)। বাড়তি নিরাপত্তার জন্য ব্যাকআপ ফাইল ডাউনলোড করে রাখো, পরে রিস্টোর করলেই সব ফিরে আসবে।</p>
+      <p class="muted" data-i="backupText">লগইন করা থাকলে তোমার হিসাব তোমার অ্যাকাউন্টে (ক্লাউডে) সেভ থাকে — অন্য ফোনেও পাবে। Guest হিসেবে চালালে হিসাব শুধু এই ফোনেই থাকে। বাড়তি নিরাপত্তার জন্য ব্যাকআপ ফাইল ডাউনলোড করে রাখো, পরে রিস্টোর করলেই সব ফিরে আসবে।</p>
       <div class="row2">
         <button class="btn" id="expJson" type="button">⬇ JSON</button>
         <button class="btn" id="expCsv" type="button">⬇ CSV</button>
@@ -599,8 +604,8 @@ input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;borde
 (function(){
 "use strict";
 var T = {
- bn:{tagline:"প্রতিদিনের খরচের হিসাব",remTitle:"আজকের হিসাব করেছো?",remBtn:"যোগ করো",monthLeft:"এই মাসে বাকি আছে",budget:"মাসের বাজেট",spent:"এই মাসে খরচ",income:"এই মাসে আয়",today:"আজকের খরচ",dailyLimit:"দৈনিক লিমিট",week:"এই সপ্তাহে খরচ",addTitle:"খরচ / আয় যোগ করো",editTitle:"হিসাব এডিট করো",expense:"খরচ",incomeWord:"আয়",amount:"টাকার পরিমাণ (৳)",date:"তারিখ",category:"ক্যাটাগরি",note:"নোট (ঐচ্ছিক)",save:"যোগ করো",saveEdit:"সেভ করো",cancel:"বাতিল",recent:"সাম্প্রতিক হিসাব",chartTitle:"শেষ ৭ দিনের খরচ",catTitle:"ক্যাটাগরি অনুযায়ী এই মাস",budgetSet:"মাসের বাজেট",budgetLabel:"বাজেট (৳) — দৈনিক লিমিট অটো হিসাব হবে",budgetSave:"বাজেট সেভ করো",catSet:"ক্যাটাগরি",catAdd:"ক্যাটাগরি যোগ করো",soundTitle:"অ্যালার্ট সাউন্ড",soundText:"লিমিট পার হলে একই দুই-টোন চাইম বাজবে।",soundTest:"সাউন্ড টেস্ট করো",backupTitle:"ব্যাকআপ — ডাউনলোড / রিস্টোর",backupText:"তোমার হিসাব এখন ফোনেই সেভ থাকে (অ্যাপ বন্ধ করলেও যাবে না)। বাড়তি নিরাপত্তার জন্য ব্যাকআপ ফাইল ডাউনলোড করে রাখো, পরে রিস্টোর করলেই সব ফিরে আসবে।",restore:"ব্যাকআপ ফাইল থেকে রিস্টোর (JSON)",installTitle:"ফোনে ইনস্টল করো",st1:"এই পেজটা ফোনের Chrome ব্রাউজারে খোলো",st2:"Chrome-এর ⋮ মেনুতে চাপ দাও",st3:"“Add to Home screen / Install app” বেছে নাও",st4:"হোম স্ক্রিনে Khoroch kori-এর ওয়ালেট লোগোসহ আইকন আসবে — পুরোনো Muse লোগোর শর্টকাট থাকলে আগে মুছে দাও",installNote:"এটা ওয়েব অ্যাপ — ব্রাউজার থেকেই সরাসরি ইনস্টল হয়। চাইলে Google দিয়ে লগইন করে হিসাব নিজের অ্যাকাউন্টে সেভ রাখতে পারো, না করলেও Guest হিসেবে চলবে।",installBtn:"⬇ অ্যাপ ডাউনলোড করো · Install App",installDone:"ইনস্টল করা আছে ✓ — হোম স্ক্রিনের আইকন থেকে খুললেই চলবে, বারবার ওয়েবসাইট খুঁজতে হবে না।",installHow1:"Android Chrome: ⋮ মেনু > “Add to Home screen / Install app” চাপ দাও",installHow2:"iPhone Safari: Share বোতাম > “Add to Home Screen” চাপ দাও",tabHome:"হোম",tabChart:"চার্ট",tabCal:"ক্যালেন্ডার",tabSet:"সেটিংস",empty:"এখনো কোনো হিসাব নেই। উপরে প্রথম খরচটা যোগ করো।",emptyDay:"এই দিনে কোনো হিসাব নেই।",overDaily:"আজকের খরচ দৈনিক লিমিট পার হয়ে গেছে!",overWeek:"এই সপ্তাহের খরচ সাপ্তাহিক লিমিট পার হয়ে গেছে!",overMonth:"এই মাসের খরচ মাসের বাজেট পার হয়ে গেছে!",needAmount:"আগে টাকার পরিমাণ লেখো",added:"যোগ হয়েছে ✓",updated:"আপডেট হয়েছে ✓",deleted:"মুছে ফেলা হয়েছে",budgetSaved:"বাজেট সেভ হয়েছে ✓",restored:"ব্যাকআপ রিস্টোর হয়েছে ✓",restoreFail:"ফাইলটা পড়া যায়নি",ofBudget:"বাজেটের",spentWord:"খরচ হয়েছে",remTextA:"আজ এখন পর্যন্ত খরচ:",remTextB:"কিছু বাকি থাকলে এখনই যোগ করে নাও।",limitLine:"লাল বার = দৈনিক লিমিটের বেশি খরচ। দৈনিক লিমিট:",cbTitle:"কাস্টম বাজেট · Custom Budget",cbAmount:"বাজেটের টাকা (৳)",cbMode:"সময়কাল · Period",cbModeMonth:"মাসের বাকি দিনগুলো",cbModeDays:"নির্দিষ্ট দিনের সংখ্যা",cbModeRange:"তারিখ থেকে তারিখ",cbDays:"কত দিনের জন্য?",cbStart:"শুরুর তারিখ",cbEnd:"শেষ তারিখ",cbSave:"কাস্টম বাজেট সেভ করো",cbClear:"মুছে ফেলো",cbSaved:"কাস্টম বাজেট সেভ হয়েছে ✓",cbCleared:"কাস্টম বাজেট মুছে ফেলা হয়েছে",cbNeedAmount:"আগে বাজেটের টাকা লেখো",cbDaysLeft:"দিন বাকি",cbMoneyLeft:"টাকা বাকি",cbPerDay:"দিনে খরচ করতে পারবে",cbSpentSoFar:"এই সময়ে খরচ হয়েছে",cbNoBudget:"এখনো কাস্টম বাজেট সেট করা হয়নি — উপরে টাকা আর সময়কাল বসিয়ে সেভ করো।",rwTitle:"টাকা কয়দিন চলবে? · How long will it last?",rwMoney:"হাতে এখন কত টাকা আছে? (৳)",rwDaily:"দিনে গড়ে কত খরচ করো? (৳)",rwTarget:"কোন তারিখ পর্যন্ত চালাতে চাও? (ঐচ্ছিক)",rwHint:"দৈনিক খরচ শেষ ৭ দিনের হিসাব থেকে অটো বসে — চাইলে বদলে নিতে পারো।",rwDays:"এই টাকায় {n} দিন চলবে",rwRunsOut:"টাকা শেষ হবে:",rwToLast:"এই তারিখ পর্যন্ত চালাতে দিনে {amt} করে খরচ করতে পারবে",rwNeed:"টাকার পরিমাণ আর দৈনিক খরচ লেখো",loginSub:"তোমার প্রতিদিনের খরচের হিসাব — নিজের অ্যাকাউন্টে সেভ রাখো",googleBtn:"Continue with Google",guestBtn:"Guest হিসেবে চালাও · Continue as guest",loginShort:"লগইন",loginModalTitle:"লগইন · Login",loginModalNote:"লগইন করলে তোমার হিসাব তোমার অ্যাকাউন্টে সেভ থাকবে, অন্য ফোনেও পাবে।",closeBtn:"বন্ধ করো · Close",fbPending:"Google লগইন এখনো সেটআপ হয়নি — Firebase সেটআপ বাকি আছে। আপাতত Guest হিসেবে চালাতে পারো, তোমার হিসাব ফোনেই সেভ থাকবে।",accountTitle:"অ্যাকাউন্ট · Account",accountOut:"এখন Guest হিসেবে চালাচ্ছো — হিসাব শুধু এই ফোনেই আছে। Google দিয়ে লগইন করলে তোমার হিসাব তোমার অ্যাকাউন্টে সেভ থাকবে, অন্য ফোনেও পাবে।",logoutBtn:"লগআউট · Log out",guestMode:"Guest",welcomeBack:"স্বাগতম ✓",cbGoText:"নিজের মতো করে বাজেট বসাও — কত টাকা, কয়দিনের জন্য — আর দেখো দিনে কত খরচ করতে পারবে।",cbGoBtn:"কাস্টম বাজেট সেট করো →",authLoginTab:"লগইন",authRegTab:"রেজিস্টার",authEmail:"ইমেইল",authPass:"পাসওয়ার্ড",authName:"নাম",authPass2:"পাসওয়ার্ড আবার লেখো",authForgot:"পাসওয়ার্ড ভুলে গেছো?",authForgotTitle:"পাসওয়ার্ড রিসেট করো",authResetSend:"রিসেট লিংক পাঠাও",authBackLogin:"← লগইনে ফিরে যাও",authLoginBtn:"লগইন করো",authRegBtn:"অ্যাকাউন্ট বানাও",authOr:"— অথবা —",authSetup:"লগইন চালু করতে Firebase সেটআপ লাগবে — সেটআপ এখনো হয়নি। সেটআপ হলে এই স্ক্রিন থেকেই ইমেইল বা Google দিয়ে লগইন করতে পারবে।",authGuestBtn:"Guest হিসেবে চালাও",authLoading:"অপেক্ষা করো…",authNeedEmail:"সঠিক ইমেইল লেখো",authNeedPass:"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে",authNeedName:"নাম লেখো",authPassMismatch:"দুই পাসওয়ার্ড মিলছে না",authResetSent:"রিসেট লিংক পাঠানো হয়েছে ✓ — ইমেইল চেক করো",authErrInvalidEmail:"ইমেইল ঠিকানা সঠিক নয়",authErrUserNotFound:"এই ইমেইলে কোনো অ্যাকাউন্ট নেই",authErrWrongPass:"পাসওয়ার্ড ভুল হয়েছে",authErrInvalidCred:"ইমেইল বা পাসওয়ার্ড ভুল হয়েছে",authErrEmailInUse:"এই ইমেইলে আগেই অ্যাকাউন্ট আছে — লগইন করো",authErrWeakPass:"পাসওয়ার্ড খুব দুর্বল — কমপক্ষে ৬ অক্ষর দাও",authErrTooMany:"অনেকবার ভুল চেষ্টা হয়েছে — একটু পরে আবার চেষ্টা করো",authErrNetwork:"ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করো",authErrPopup:"Google লগইন বন্ধ হয়ে গেছে — আবার চেষ্টা করো",authErrUnknown:"কিছু একটা ভুল হয়েছে — আবার চেষ্টা করো",authErrNotAllowed:"এই লগইন পদ্ধতি চালু নয়",profEditTitle:"প্রোফাইল এডিট করো",profName:"নাম",profPhoto:"ছবির লিংক (URL)",profSave:"প্রোফাইল সেভ করো",profSaved:"প্রোফাইল সেভ হয়েছে ✓",passTitle:"পাসওয়ার্ড বদলাও",curPass:"বর্তমান পাসওয়ার্ড",newPass:"নতুন পাসওয়ার্ড",passChange:"পাসওয়ার্ড বদলাও",passChanged:"পাসওয়ার্ড বদলে গেছে ✓",passGoogleOnly:"Google দিয়ে লগইন করা অ্যাকাউন্টের পাসওয়ার্ড এখানে বদলানো যায় না — 'পাসওয়ার্ড ভুলে গেছো?' দিয়ে রিসেট করো।",logoutOther:"লগআউট করলে আবার লগইন স্ক্রিন আসবে — অন্য অ্যাকাউন্ট দিয়ে ঢুকতে পারবে।",tabHist:"ইতিহাস",tabRep:"রিপোর্ট",histTitle:"হিসাবের ইতিহাস · Expense History",histSearch:"খুঁজুন — নোট বা ক্যাটাগরি লেখো",histAll:"সব ক্যাটাগরি",histFrom:"শুরুর তারিখ",histTo:"শেষ তারিখ",histClear:"ফিল্টার মুছো",histCount:"{n} টা হিসাব পাওয়া গেছে",histEmpty:"এই খোঁজে কিছু পাওয়া যায়নি।",delTitle:"মুছে ফেলবে?",delMsg:"এই হিসাবটা মুছে ফেললে আর ফেরত পাবে না।",delYes:"হ্যাঁ, মুছে ফেলো",repTitle:"রিপোর্ট · Reports",repMonth:"মাসের রিপোর্ট",repMonthPick:"মাস বাছাই করো",repYear:"বছরের রিপোর্ট",repYearPick:"বছর বাছাই করো",repYearChart:"গত ১২ মাসের খরচ",repCompare:"মাসের তুলনা (শেষ ৬ মাস)",repRange:"নিজের তারিখ বাছাই করো",repRangeBtn:"রিপোর্ট দেখাও",repSpent:"খরচ",repIncome:"আয়",repCount:"হিসাবের সংখ্যা",repDailyAvg:"দিনে গড় খরচ",repTopCat:"সবচেয়ে বেশি খরচ",repVsPrev:"আগের মাসের তুলনায়",repNoData:"এই সময়ে কোনো হিসাব নেই।",yearLabel:"এই বছর",totalLabel:"মোট হিসাব",saving:"সেভ হচ্ছে…",savedCloud:"অ্যাকাউন্টে সেভ হয়েছে ✓",logoutWarnTitle:"ইন্টারনেট নেই",logoutWarnMsg:"এখন লগআউট করলে এই ফোনে সেভ না হওয়া নতুন হিসাব হারিয়ে যেতে পারে। ইন্টারনেট এলে আবার চেষ্টা করো, নয়তো তবুও লগআউট করো।",logoutWarnYes:"তবুও লগআউট করো",pwShow:"পাসওয়ার্ড দেখাও",pwHide:"পাসওয়ার্ড লুকাও"},
- en:{tagline:"Your everyday expense tracker",remTitle:"Did you track today?",remBtn:"Add now",monthLeft:"Left this month",budget:"Monthly budget",spent:"Spent this month",income:"Income this month",today:"Spent today",dailyLimit:"Daily limit",week:"Spent this week",addTitle:"Add expense / income",editTitle:"Edit entry",expense:"Expense",incomeWord:"Income",amount:"Amount (৳)",date:"Date",category:"Category",note:"Note (optional)",save:"Add",saveEdit:"Save changes",cancel:"Cancel",recent:"Recent entries",chartTitle:"Last 7 days spending",catTitle:"This month by category",budgetSet:"Monthly budget",budgetLabel:"Budget (৳) — daily limit is calculated automatically",budgetSave:"Save budget",catSet:"Categories",catAdd:"Add category",soundTitle:"Alert sound",soundText:"The same two-tone chime plays when a limit is crossed.",soundTest:"Test sound",backupTitle:"Backup — download / restore",backupText:"Your entries are now saved on your phone (they stay even after closing the app). For extra safety, download a backup file — restore it any time to get everything back.",restore:"Restore from a backup file (JSON)",installTitle:"Install on your phone",st1:"Open this page in Chrome on your phone",st2:"Tap Chrome's ⋮ menu",st3:"Choose “Add to Home screen / Install app”",st4:"The Khoroch kori wallet logo will appear on your home screen — delete any old Muse-logo shortcut first",installNote:"This is a web app — it installs straight from your browser. You can sign in with Google to save your entries in your account, or keep using it as Guest.",installBtn:"⬇ Install App · অ্যাপ ডাউনলোড করো",installDone:"Installed ✓ — open it from your home-screen icon, no need to search for the website again.",installHow1:"Android Chrome: ⋮ menu > “Add to Home screen / Install app”",installHow2:"iPhone Safari: Share button > “Add to Home Screen”",tabHome:"Home",tabChart:"Chart",tabCal:"Calendar",tabSet:"Settings",empty:"No entries yet. Add your first expense above.",emptyDay:"No entries on this day.",overDaily:"Today's spending crossed the daily limit!",overWeek:"This week's spending crossed the weekly limit!",overMonth:"This month's spending crossed the monthly budget!",needAmount:"Enter an amount first",added:"Added ✓",updated:"Updated ✓",deleted:"Deleted",budgetSaved:"Budget saved ✓",restored:"Backup restored ✓",restoreFail:"Could not read that file",ofBudget:"of budget",spentWord:"spent",remTextA:"Spent so far today:",remTextB:"Add anything that's left.",limitLine:"Red bar = over the daily limit. Daily limit:",cbTitle:"Custom Budget · কাস্টম বাজেট",cbAmount:"Budget amount (৳)",cbMode:"Period",cbModeMonth:"Rest of this month",cbModeDays:"A number of days",cbModeRange:"From date to date",cbDays:"For how many days?",cbStart:"Start date",cbEnd:"End date",cbSave:"Save custom budget",cbClear:"Clear",cbSaved:"Custom budget saved ✓",cbCleared:"Custom budget cleared",cbNeedAmount:"Enter the budget amount first",cbDaysLeft:"days left",cbMoneyLeft:"money left",cbPerDay:"you can spend per day",cbSpentSoFar:"spent in this period",cbNoBudget:"No custom budget set yet — enter an amount and period above, then save.",rwTitle:"How long will it last? · টাকা কয়দিন চলবে?",rwMoney:"Money in hand now (৳)",rwDaily:"Average spend per day (৳)",rwTarget:"Last until which date? (optional)",rwHint:"Daily spend is auto-filled from your last 7 days — you can change it.",rwDays:"This money will last {n} days",rwRunsOut:"Money runs out:",rwToLast:"To last until that date you can spend {amt} per day",rwNeed:"Enter the money and daily spend first",loginSub:"Your everyday expense tracker — keep it saved in your own account",googleBtn:"Continue with Google",guestBtn:"Continue as guest · Guest হিসেবে চালাও",loginShort:"Log in",loginModalTitle:"Log in · লগইন",loginModalNote:"Sign in to save your entries to your account and get them on any phone.",closeBtn:"Close · বন্ধ করো",fbPending:"Google sign-in is not set up yet — Firebase setup is pending. You can continue as guest for now; your entries stay saved on your phone.",accountTitle:"Account · অ্যাকাউন্ট",accountOut:"You're using Guest mode — entries live only on this phone. Sign in with Google to save them in your account and get them on any phone.",logoutBtn:"Log out · লগআউট",guestMode:"Guest",welcomeBack:"Welcome back ✓",cbGoText:"Set a budget your way — how much money, for how many days — and see how much you can spend per day.",cbGoBtn:"Set custom budget →",authLoginTab:"Log in",authRegTab:"Register",authEmail:"Email",authPass:"Password",authName:"Name",authPass2:"Confirm password",authForgot:"Forgot password?",authForgotTitle:"Reset your password",authResetSend:"Send reset link",authBackLogin:"← Back to login",authLoginBtn:"Log in",authRegBtn:"Create account",authOr:"— or —",authSetup:"Sign-in needs Firebase setup, which is not done yet. Once set up, you can log in here with email or Google.",authGuestBtn:"Continue as guest",authLoading:"Please wait…",authNeedEmail:"Enter a valid email",authNeedPass:"Password must be at least 6 characters",authNeedName:"Enter your name",authPassMismatch:"Passwords do not match",authResetSent:"Reset link sent ✓ — check your email",authErrInvalidEmail:"That email address is not valid",authErrUserNotFound:"No account with this email",authErrWrongPass:"Wrong password",authErrInvalidCred:"Wrong email or password",authErrEmailInUse:"An account with this email already exists — please log in",authErrWeakPass:"Password is too weak — use at least 6 characters",authErrTooMany:"Too many failed attempts — try again later",authErrNetwork:"No internet connection — try again",authErrPopup:"Google sign-in was closed — try again",authErrUnknown:"Something went wrong — try again",authErrNotAllowed:"This sign-in method is not enabled",profEditTitle:"Edit profile",profName:"Name",profPhoto:"Photo URL",profSave:"Save profile",profSaved:"Profile saved ✓",passTitle:"Change password",curPass:"Current password",newPass:"New password",passChange:"Change password",passChanged:"Password changed ✓",passGoogleOnly:"Accounts signed in with Google can't change password here — use 'Forgot password?' to reset it.",logoutOther:"After logout the login screen appears — you can sign in with another account.",tabHist:"History",tabRep:"Reports",histTitle:"Expense History · হিসাবের ইতিহাস",histSearch:"Search — note or category",histAll:"All categories",histFrom:"From date",histTo:"To date",histClear:"Clear filters",histCount:"{n} entries found",histEmpty:"Nothing matches this search.",delTitle:"Delete this entry?",delMsg:"Once deleted, this entry can't be recovered.",delYes:"Yes, delete",repTitle:"Reports · রিপোর্ট",repMonth:"Monthly report",repMonthPick:"Pick a month",repYear:"Yearly report",repYearPick:"Pick a year",repYearChart:"Last 12 months spending",repCompare:"Month comparison (last 6 months)",repRange:"Custom date range",repRangeBtn:"Show report",repSpent:"Spent",repIncome:"Income",repCount:"Entries",repDailyAvg:"Average per day",repTopCat:"Top category",repVsPrev:"vs previous month",repNoData:"No entries in this period.",yearLabel:"This year",totalLabel:"Total recorded",saving:"Saving…",savedCloud:"Saved to your account ✓",logoutWarnTitle:"No internet",logoutWarnMsg:"Logging out now may lose entries that haven't synced yet. Try again when you're online, or log out anyway.",logoutWarnYes:"Log out anyway",pwShow:"Show password",pwHide:"Hide password"}
+ bn:{tagline:"প্রতিদিনের খরচের হিসাব",remTitle:"আজকের হিসাব করেছো?",remBtn:"যোগ করো",monthLeft:"এই মাসে বাকি আছে",budget:"মাসের বাজেট",spent:"এই মাসে খরচ",income:"এই মাসে আয়",today:"আজকের খরচ",dailyLimit:"দৈনিক লিমিট",week:"এই সপ্তাহে খরচ",addTitle:"খরচ / আয় যোগ করো",editTitle:"হিসাব এডিট করো",expense:"খরচ",incomeWord:"আয়",amount:"টাকার পরিমাণ (৳)",date:"তারিখ",category:"ক্যাটাগরি",note:"নোট (ঐচ্ছিক)",save:"যোগ করো",saveEdit:"সেভ করো",cancel:"বাতিল",recent:"সাম্প্রতিক হিসাব",chartTitle:"শেষ ৭ দিনের খরচ",catTitle:"ক্যাটাগরি অনুযায়ী এই মাস",budgetSet:"মাসের বাজেট",budgetLabel:"বাজেট (৳) — দৈনিক লিমিট অটো হিসাব হবে",budgetSave:"বাজেট সেভ করো",catSet:"ক্যাটাগরি",catAdd:"ক্যাটাগরি যোগ করো",soundTitle:"অ্যালার্ট সাউন্ড",soundText:"লিমিট পার হলে একই দুই-টোন চাইম বাজবে।",soundTest:"সাউন্ড টেস্ট করো",backupTitle:"ব্যাকআপ — ডাউনলোড / রিস্টোর",backupText:"লগইন করা থাকলে তোমার হিসাব তোমার অ্যাকাউন্টে (ক্লাউডে) সেভ থাকে — অন্য ফোনেও পাবে। Guest হিসেবে চালালে হিসাব শুধু এই ফোনেই থাকে। বাড়তি নিরাপত্তার জন্য ব্যাকআপ ফাইল ডাউনলোড করে রাখো, পরে রিস্টোর করলেই সব ফিরে আসবে।",restore:"ব্যাকআপ ফাইল থেকে রিস্টোর (JSON)",installTitle:"ফোনে ইনস্টল করো",st1:"এই পেজটা ফোনের Chrome ব্রাউজারে খোলো",st2:"Chrome-এর ⋮ মেনুতে চাপ দাও",st3:"“Add to Home screen / Install app” বেছে নাও",st4:"হোম স্ক্রিনে Khoroch kori-এর ওয়ালেট লোগোসহ আইকন আসবে — পুরোনো Muse লোগোর শর্টকাট থাকলে আগে মুছে দাও",installNote:"এটা ওয়েব অ্যাপ — ব্রাউজার থেকেই সরাসরি ইনস্টল হয়। চাইলে Google দিয়ে লগইন করে হিসাব নিজের অ্যাকাউন্টে সেভ রাখতে পারো, না করলেও Guest হিসেবে চলবে।",installBtn:"⬇ অ্যাপ ডাউনলোড করো · Install App",installDone:"ইনস্টল করা আছে ✓ — হোম স্ক্রিনের আইকন থেকে খুললেই চলবে, বারবার ওয়েবসাইট খুঁজতে হবে না।",installHow1:"Android Chrome: ⋮ মেনু > “Add to Home screen / Install app” চাপ দাও",installHow2:"iPhone Safari: Share বোতাম > “Add to Home Screen” চাপ দাও",tabHome:"হোম",tabChart:"চার্ট",tabCal:"ক্যালেন্ডার",tabSet:"সেটিংস",empty:"এখনো কোনো হিসাব নেই। উপরে প্রথম খরচটা যোগ করো।",emptyDay:"এই দিনে কোনো হিসাব নেই।",overDaily:"আজকের খরচ দৈনিক লিমিট পার হয়ে গেছে!",overWeek:"এই সপ্তাহের খরচ সাপ্তাহিক লিমিট পার হয়ে গেছে!",overMonth:"এই মাসের খরচ মাসের বাজেট পার হয়ে গেছে!",needAmount:"আগে টাকার পরিমাণ লেখো",added:"যোগ হয়েছে ✓",updated:"আপডেট হয়েছে ✓",deleted:"মুছে ফেলা হয়েছে",budgetSaved:"বাজেট সেভ হয়েছে ✓",restored:"ব্যাকআপ রিস্টোর হয়েছে ✓",restoreFail:"ফাইলটা পড়া যায়নি",ofBudget:"বাজেটের",spentWord:"খরচ হয়েছে",remTextA:"আজ এখন পর্যন্ত খরচ:",remTextB:"কিছু বাকি থাকলে এখনই যোগ করে নাও।",limitLine:"লাল বার = দৈনিক লিমিটের বেশি খরচ। দৈনিক লিমিট:",cbTitle:"কাস্টম বাজেট · Custom Budget",cbAmount:"বাজেটের টাকা (৳)",cbMode:"সময়কাল · Period",cbModeMonth:"মাসের বাকি দিনগুলো",cbModeDays:"নির্দিষ্ট দিনের সংখ্যা",cbModeRange:"তারিখ থেকে তারিখ",cbDays:"কত দিনের জন্য?",cbStart:"শুরুর তারিখ",cbEnd:"শেষ তারিখ",cbSave:"কাস্টম বাজেট সেভ করো",cbClear:"মুছে ফেলো",cbSaved:"কাস্টম বাজেট সেভ হয়েছে ✓",cbCleared:"কাস্টম বাজেট মুছে ফেলা হয়েছে",cbNeedAmount:"আগে বাজেটের টাকা লেখো",cbDaysLeft:"দিন বাকি",cbMoneyLeft:"টাকা বাকি",cbPerDay:"দিনে খরচ করতে পারবে",cbSpentSoFar:"এই সময়ে খরচ হয়েছে",cbNoBudget:"এখনো কাস্টম বাজেট সেট করা হয়নি — উপরে টাকা আর সময়কাল বসিয়ে সেভ করো।",rwTitle:"টাকা কয়দিন চলবে? · How long will it last?",rwMoney:"হাতে এখন কত টাকা আছে? (৳)",rwDaily:"দিনে গড়ে কত খরচ করো? (৳)",rwTarget:"কোন তারিখ পর্যন্ত চালাতে চাও? (ঐচ্ছিক)",rwHint:"দৈনিক খরচ শেষ ৭ দিনের হিসাব থেকে অটো বসে — চাইলে বদলে নিতে পারো।",rwDays:"এই টাকায় {n} দিন চলবে",rwRunsOut:"টাকা শেষ হবে:",rwToLast:"এই তারিখ পর্যন্ত চালাতে দিনে {amt} করে খরচ করতে পারবে",rwNeed:"টাকার পরিমাণ আর দৈনিক খরচ লেখো",loginSub:"তোমার প্রতিদিনের খরচের হিসাব — নিজের অ্যাকাউন্টে সেভ রাখো",googleBtn:"Continue with Google",guestBtn:"Guest হিসেবে চালাও · Continue as guest",loginShort:"লগইন",loginModalTitle:"লগইন · Login",loginModalNote:"লগইন করলে তোমার হিসাব তোমার অ্যাকাউন্টে সেভ থাকবে, অন্য ফোনেও পাবে।",closeBtn:"বন্ধ করো · Close",fbPending:"Google লগইন এখনো সেটআপ হয়নি — Firebase সেটআপ বাকি আছে। আপাতত Guest হিসেবে চালাতে পারো, তোমার হিসাব ফোনেই সেভ থাকবে।",accountTitle:"অ্যাকাউন্ট · Account",accountOut:"এখন Guest হিসেবে চালাচ্ছো — হিসাব শুধু এই ফোনেই আছে। Google দিয়ে লগইন করলে তোমার হিসাব তোমার অ্যাকাউন্টে সেভ থাকবে, অন্য ফোনেও পাবে।",logoutBtn:"লগআউট · Log out",guestMode:"Guest",welcomeBack:"স্বাগতম ✓",cbGoText:"নিজের মতো করে বাজেট বসাও — কত টাকা, কয়দিনের জন্য — আর দেখো দিনে কত খরচ করতে পারবে।",cbGoBtn:"কাস্টম বাজেট সেট করো →",authLoginTab:"লগইন",authRegTab:"রেজিস্টার",authEmail:"ইমেইল",authPass:"পাসওয়ার্ড",authName:"নাম",authPass2:"পাসওয়ার্ড আবার লেখো",authForgot:"পাসওয়ার্ড ভুলে গেছো?",authForgotTitle:"পাসওয়ার্ড রিসেট করো",authResetSend:"রিসেট লিংক পাঠাও",authBackLogin:"← লগইনে ফিরে যাও",authLoginBtn:"লগইন করো",authRegBtn:"অ্যাকাউন্ট বানাও",authOr:"— অথবা —",authSetup:"লগইন চালু করতে Firebase সেটআপ লাগবে — সেটআপ এখনো হয়নি। সেটআপ হলে এই স্ক্রিন থেকেই ইমেইল বা Google দিয়ে লগইন করতে পারবে।",authGuestBtn:"Guest হিসেবে চালাও",authLoading:"অপেক্ষা করো…",authNeedEmail:"সঠিক ইমেইল লেখো",authNeedPass:"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে",authNeedName:"নাম লেখো",authPassMismatch:"দুই পাসওয়ার্ড মিলছে না",authResetSent:"রিসেট লিংক পাঠানো হয়েছে ✓ — ইমেইল চেক করো",authErrInvalidEmail:"ইমেইল ঠিকানা সঠিক নয়",authErrUserNotFound:"এই ইমেইলে কোনো অ্যাকাউন্ট নেই",authErrWrongPass:"পাসওয়ার্ড ভুল হয়েছে",authErrInvalidCred:"ইমেইল বা পাসওয়ার্ড ভুল হয়েছে",authErrEmailInUse:"এই ইমেইলে আগেই অ্যাকাউন্ট আছে — লগইন করো",authErrWeakPass:"পাসওয়ার্ড খুব দুর্বল — কমপক্ষে ৬ অক্ষর দাও",authErrTooMany:"অনেকবার ভুল চেষ্টা হয়েছে — একটু পরে আবার চেষ্টা করো",authErrNetwork:"ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করো",authErrPopup:"Google লগইন বন্ধ হয়ে গেছে — আবার চেষ্টা করো",authErrUnknown:"কিছু একটা ভুল হয়েছে — আবার চেষ্টা করো",authErrNotAllowed:"এই লগইন পদ্ধতি চালু নয়",profEditTitle:"প্রোফাইল এডিট করো",profName:"নাম",profPhoto:"ছবির লিংক (URL)",profSave:"প্রোফাইল সেভ করো",profSaved:"প্রোফাইল সেভ হয়েছে ✓",passTitle:"পাসওয়ার্ড বদলাও",curPass:"বর্তমান পাসওয়ার্ড",newPass:"নতুন পাসওয়ার্ড",passChange:"পাসওয়ার্ড বদলাও",passChanged:"পাসওয়ার্ড বদলে গেছে ✓",passGoogleOnly:"Google দিয়ে লগইন করা অ্যাকাউন্টের পাসওয়ার্ড এখানে বদলানো যায় না — 'পাসওয়ার্ড ভুলে গেছো?' দিয়ে রিসেট করো।",logoutOther:"লগআউট করলে আবার লগইন স্ক্রিন আসবে — অন্য অ্যাকাউন্ট দিয়ে ঢুকতে পারবে।",tabHist:"ইতিহাস",tabRep:"রিপোর্ট",histTitle:"হিসাবের ইতিহাস · Expense History",histSearch:"খুঁজুন — নোট বা ক্যাটাগরি লেখো",histAll:"সব ক্যাটাগরি",histFrom:"শুরুর তারিখ",histTo:"শেষ তারিখ",histClear:"ফিল্টার মুছো",histCount:"{n} টা হিসাব পাওয়া গেছে",histEmpty:"এই খোঁজে কিছু পাওয়া যায়নি।",delTitle:"মুছে ফেলবে?",delMsg:"এই হিসাবটা মুছে ফেললে আর ফেরত পাবে না।",delYes:"হ্যাঁ, মুছে ফেলো",repTitle:"রিপোর্ট · Reports",repMonth:"মাসের রিপোর্ট",repMonthPick:"মাস বাছাই করো",repYear:"বছরের রিপোর্ট",repYearPick:"বছর বাছাই করো",repYearChart:"গত ১২ মাসের খরচ",repCompare:"মাসের তুলনা (শেষ ৬ মাস)",repRange:"নিজের তারিখ বাছাই করো",repRangeBtn:"রিপোর্ট দেখাও",repSpent:"খরচ",repIncome:"আয়",repCount:"হিসাবের সংখ্যা",repDailyAvg:"দিনে গড় খরচ",repTopCat:"সবচেয়ে বেশি খরচ",repVsPrev:"আগের মাসের তুলনায়",repNoData:"এই সময়ে কোনো হিসাব নেই।",yearLabel:"এই বছর",totalLabel:"মোট হিসাব",saving:"সেভ হচ্ছে…",savedCloud:"অ্যাকাউন্টে সেভ হয়েছে ✓",logoutWarnTitle:"ইন্টারনেট নেই",logoutWarnMsg:"এখন লগআউট করলে এই ফোনে সেভ না হওয়া নতুন হিসাব হারিয়ে যেতে পারে। ইন্টারনেট এলে আবার চেষ্টা করো, নয়তো তবুও লগআউট করো।",logoutWarnYes:"তবুও লগআউট করো",pwShow:"পাসওয়ার্ড দেখাও",pwHide:"পাসওয়ার্ড লুকাও",syncOk:"ক্লাউডে সেভ হয়েছে ✓",syncFail:"সিঙ্ক হয়নি — আবার চেষ্টা হবে",syncing:"সিঙ্ক হচ্ছে…",syncGuest:"Guest — শুধু এই ফোনে",syncOff:"ক্লাউড বন্ধ আছে"},
+ en:{tagline:"Your everyday expense tracker",remTitle:"Did you track today?",remBtn:"Add now",monthLeft:"Left this month",budget:"Monthly budget",spent:"Spent this month",income:"Income this month",today:"Spent today",dailyLimit:"Daily limit",week:"Spent this week",addTitle:"Add expense / income",editTitle:"Edit entry",expense:"Expense",incomeWord:"Income",amount:"Amount (৳)",date:"Date",category:"Category",note:"Note (optional)",save:"Add",saveEdit:"Save changes",cancel:"Cancel",recent:"Recent entries",chartTitle:"Last 7 days spending",catTitle:"This month by category",budgetSet:"Monthly budget",budgetLabel:"Budget (৳) — daily limit is calculated automatically",budgetSave:"Save budget",catSet:"Categories",catAdd:"Add category",soundTitle:"Alert sound",soundText:"The same two-tone chime plays when a limit is crossed.",soundTest:"Test sound",backupTitle:"Backup — download / restore",backupText:"When you're signed in, your entries sync to your account (cloud) — you'll find them on any phone. As a guest, entries stay only on this phone. For extra safety, download a backup file — restore it any time to get everything back.",restore:"Restore from a backup file (JSON)",installTitle:"Install on your phone",st1:"Open this page in Chrome on your phone",st2:"Tap Chrome's ⋮ menu",st3:"Choose “Add to Home screen / Install app”",st4:"The Khoroch kori wallet logo will appear on your home screen — delete any old Muse-logo shortcut first",installNote:"This is a web app — it installs straight from your browser. You can sign in with Google to save your entries in your account, or keep using it as Guest.",installBtn:"⬇ Install App · অ্যাপ ডাউনলোড করো",installDone:"Installed ✓ — open it from your home-screen icon, no need to search for the website again.",installHow1:"Android Chrome: ⋮ menu > “Add to Home screen / Install app”",installHow2:"iPhone Safari: Share button > “Add to Home Screen”",tabHome:"Home",tabChart:"Chart",tabCal:"Calendar",tabSet:"Settings",empty:"No entries yet. Add your first expense above.",emptyDay:"No entries on this day.",overDaily:"Today's spending crossed the daily limit!",overWeek:"This week's spending crossed the weekly limit!",overMonth:"This month's spending crossed the monthly budget!",needAmount:"Enter an amount first",added:"Added ✓",updated:"Updated ✓",deleted:"Deleted",budgetSaved:"Budget saved ✓",restored:"Backup restored ✓",restoreFail:"Could not read that file",ofBudget:"of budget",spentWord:"spent",remTextA:"Spent so far today:",remTextB:"Add anything that's left.",limitLine:"Red bar = over the daily limit. Daily limit:",cbTitle:"Custom Budget · কাস্টম বাজেট",cbAmount:"Budget amount (৳)",cbMode:"Period",cbModeMonth:"Rest of this month",cbModeDays:"A number of days",cbModeRange:"From date to date",cbDays:"For how many days?",cbStart:"Start date",cbEnd:"End date",cbSave:"Save custom budget",cbClear:"Clear",cbSaved:"Custom budget saved ✓",cbCleared:"Custom budget cleared",cbNeedAmount:"Enter the budget amount first",cbDaysLeft:"days left",cbMoneyLeft:"money left",cbPerDay:"you can spend per day",cbSpentSoFar:"spent in this period",cbNoBudget:"No custom budget set yet — enter an amount and period above, then save.",rwTitle:"How long will it last? · টাকা কয়দিন চলবে?",rwMoney:"Money in hand now (৳)",rwDaily:"Average spend per day (৳)",rwTarget:"Last until which date? (optional)",rwHint:"Daily spend is auto-filled from your last 7 days — you can change it.",rwDays:"This money will last {n} days",rwRunsOut:"Money runs out:",rwToLast:"To last until that date you can spend {amt} per day",rwNeed:"Enter the money and daily spend first",loginSub:"Your everyday expense tracker — keep it saved in your own account",googleBtn:"Continue with Google",guestBtn:"Continue as guest · Guest হিসেবে চালাও",loginShort:"Log in",loginModalTitle:"Log in · লগইন",loginModalNote:"Sign in to save your entries to your account and get them on any phone.",closeBtn:"Close · বন্ধ করো",fbPending:"Google sign-in is not set up yet — Firebase setup is pending. You can continue as guest for now; your entries stay saved on your phone.",accountTitle:"Account · অ্যাকাউন্ট",accountOut:"You're using Guest mode — entries live only on this phone. Sign in with Google to save them in your account and get them on any phone.",logoutBtn:"Log out · লগআউট",guestMode:"Guest",welcomeBack:"Welcome back ✓",cbGoText:"Set a budget your way — how much money, for how many days — and see how much you can spend per day.",cbGoBtn:"Set custom budget →",authLoginTab:"Log in",authRegTab:"Register",authEmail:"Email",authPass:"Password",authName:"Name",authPass2:"Confirm password",authForgot:"Forgot password?",authForgotTitle:"Reset your password",authResetSend:"Send reset link",authBackLogin:"← Back to login",authLoginBtn:"Log in",authRegBtn:"Create account",authOr:"— or —",authSetup:"Sign-in needs Firebase setup, which is not done yet. Once set up, you can log in here with email or Google.",authGuestBtn:"Continue as guest",authLoading:"Please wait…",authNeedEmail:"Enter a valid email",authNeedPass:"Password must be at least 6 characters",authNeedName:"Enter your name",authPassMismatch:"Passwords do not match",authResetSent:"Reset link sent ✓ — check your email",authErrInvalidEmail:"That email address is not valid",authErrUserNotFound:"No account with this email",authErrWrongPass:"Wrong password",authErrInvalidCred:"Wrong email or password",authErrEmailInUse:"An account with this email already exists — please log in",authErrWeakPass:"Password is too weak — use at least 6 characters",authErrTooMany:"Too many failed attempts — try again later",authErrNetwork:"No internet connection — try again",authErrPopup:"Google sign-in was closed — try again",authErrUnknown:"Something went wrong — try again",authErrNotAllowed:"This sign-in method is not enabled",profEditTitle:"Edit profile",profName:"Name",profPhoto:"Photo URL",profSave:"Save profile",profSaved:"Profile saved ✓",passTitle:"Change password",curPass:"Current password",newPass:"New password",passChange:"Change password",passChanged:"Password changed ✓",passGoogleOnly:"Accounts signed in with Google can't change password here — use 'Forgot password?' to reset it.",logoutOther:"After logout the login screen appears — you can sign in with another account.",tabHist:"History",tabRep:"Reports",histTitle:"Expense History · হিসাবের ইতিহাস",histSearch:"Search — note or category",histAll:"All categories",histFrom:"From date",histTo:"To date",histClear:"Clear filters",histCount:"{n} entries found",histEmpty:"Nothing matches this search.",delTitle:"Delete this entry?",delMsg:"Once deleted, this entry can't be recovered.",delYes:"Yes, delete",repTitle:"Reports · রিপোর্ট",repMonth:"Monthly report",repMonthPick:"Pick a month",repYear:"Yearly report",repYearPick:"Pick a year",repYearChart:"Last 12 months spending",repCompare:"Month comparison (last 6 months)",repRange:"Custom date range",repRangeBtn:"Show report",repSpent:"Spent",repIncome:"Income",repCount:"Entries",repDailyAvg:"Average per day",repTopCat:"Top category",repVsPrev:"vs previous month",repNoData:"No entries in this period.",yearLabel:"This year",totalLabel:"Total recorded",saving:"Saving…",savedCloud:"Saved to your account ✓",logoutWarnTitle:"No internet",logoutWarnMsg:"Logging out now may lose entries that haven't synced yet. Try again when you're online, or log out anyway.",logoutWarnYes:"Log out anyway",pwShow:"Show password",pwHide:"Hide password",syncOk:"Synced to cloud ✓",syncFail:"Sync failed — will retry",syncing:"Syncing…",syncGuest:"Guest — this phone only",syncOff:"Cloud off"}
 };
 var CATS0=[["খাবার","Food"],["যাতায়াত","Transport"],["কেনাকাটা","Shopping"],["বিল","Bills"],["পড়াশোনা","Education"],["স্বাস্থ্য","Health"],["বিনোদন","Entertainment"],["ব্যক্তিগত","Personal"],["অন্যান্য","Other"]];
 var state={lang:"bn",budget:7000,txns:[],cats:CATS0.slice(),type:"expense",editId:null,sound:true,calOff:0,selDay:null,customBudget:null,calc:{money:"",daily:"",target:""},authMode:null};
@@ -759,6 +764,7 @@ function render(){
  if(!sorted.length){list.innerHTML='<div class="empty">'+t("empty")+"</div>"}
  sorted.forEach(function(x){list.appendChild(txnRow(x))});
  renderChart(dl);renderCal();renderCustom();renderRunway();renderHist();renderReports();
+ if(window.__kkUpdateAccSummary){try{window.__kkUpdateAccSummary()}catch(e){}}
 }
 function renderChart(dl){
  var bars=$("bars");bars.innerHTML="";
@@ -908,7 +914,9 @@ function resetState(){
 }
 function setUid(u){__kkUid=u||null}
 function logoutCleanup(){
-  try{if(__kkUid)localStorage.removeItem(LSKEY+":"+__kkUid)}catch(e){}
+  var keepLocal=false;
+  try{keepLocal=!!(window.__kkCloudDirty&&window.__kkCloudDirty())}catch(e){}
+  try{if(__kkUid&&!keepLocal)localStorage.removeItem(LSKEY+":"+__kkUid)}catch(e){}
   try{localStorage.removeItem(LSKEY);localStorage.removeItem("khoroch-kori-profile");localStorage.removeItem("khoroch-kori-auth")}catch(e){}
   __kkUid=null;window.__kkAuthed=false;resetState();
 }
@@ -1162,8 +1170,8 @@ document.getElementById("logoutBtn").addEventListener("click",function(){
   if(window.__kkCloudFlush){
     window.__kkCloudFlush().then(function(ok){
       if(ok){doLogout()}
-      else if(window.KK&&window.KK.askLogoutOffline){window.KK.askLogoutOffline(doLogout)}
-      else{doLogout()}
+      else if(navigator.onLine===false&&window.__kkCloudDirty&&window.__kkCloudDirty()&&window.KK&&window.KK.askLogoutOffline){window.KK.askLogoutOffline(doLogout)}
+      else{if(window.KK)window.KK.toast(window.KK.t("syncFail"));doLogout()}
     });
   }else{doLogout()}
 });
@@ -1181,32 +1189,66 @@ document.getElementById("logoutBtn").addEventListener("click",function(){
     var db=m.fsMod.getFirestore(app);
     var provider=new m.authMod.GoogleAuthProvider();
     var currentUid=null,currentUser=null,pushTimer=null;
+    var cloudDirty=false,lastSyncState="",retryTimer=null;
+    /* Do not push until the first cloud load for this login has settled:
+       an early push would overwrite the cloud doc with empty local state. */
+    var cloudLoaded=false,cloudLoadTimer=null;
+    /* Sync status pill: never let a cloud failure stay silent. */
+    function setSyncStatus(st,detail){
+      var pill=document.getElementById("syncPill");if(!pill)return;
+      pill.hidden=false;
+      pill.classList.toggle("ok",st==="ok");
+      pill.classList.toggle("bad",st==="fail");
+      var key=st==="ok"?"syncOk":st==="fail"?"syncFail":st==="syncing"?"syncing":st==="guest"?"syncGuest":"syncOff";
+      pill.textContent=window.KK?window.KK.t(key):(detail||"");
+      if(st==="fail"&&lastSyncState!=="fail"){
+        if(window.KK)window.KK.toast(window.KK.t("syncFail"));
+        try{console.warn("[Khoroch] cloud sync failed:",detail||"")}catch(e){}
+      }
+      lastSyncState=st;
+    }
+    window.__kkCloudDirty=function(){return cloudDirty};
+    window.addEventListener("online",function(){if(currentUid&&cloudDirty&&window.__kkCloudPush)window.__kkCloudPush()});
     function isGoogleOnly(u){var pd=u.providerData||[];return pd.length>0&&pd.every(function(x){return x.providerId==="google.com"})}
     function cloudDoc(){return m.fsMod.doc(db,"users",currentUid)}
     function cloudData(){
       var s=window.KK.state;
-      return {txns:s.txns,budget:s.budget,cats:s.cats,customBudget:s.customBudget||null,calc:s.calc||null,lang:s.lang,profile:{name:(currentUser&&currentUser.displayName)||"",photo:(currentUser&&currentUser.photoURL)||"",email:(currentUser&&currentUser.email)||""},updatedAt:m.fsMod.serverTimestamp()};
+      /* Firestore rejects nested arrays: categories are [bn,en] pairs
+         locally, so they must be stored as an array of plain objects. */
+      var cats=(s.cats||[]).map(function(c){
+        if(Array.isArray(c))return {bn:c[0]||"",en:c[1]||""};
+        if(c&&typeof c==="object")return {bn:c.bn||"",en:c.en||""};
+        return {bn:String(c||""),en:String(c||"")};
+      });
+      return {txns:s.txns,budget:s.budget,cats:cats,customBudget:s.customBudget||null,calc:s.calc||null,lang:s.lang,profile:{name:(currentUser&&currentUser.displayName)||"",photo:(currentUser&&currentUser.photoURL)||"",email:(currentUser&&currentUser.email)||""},updatedAt:m.fsMod.serverTimestamp()};
     }
     window.__kkCloudPush=function(){
       if(!currentUid)return;
+      if(!cloudLoaded){cloudDirty=true;return}
       clearTimeout(pushTimer);
+      cloudDirty=true;setSyncStatus("syncing");
       pushTimer=setTimeout(function(){
         try{m.fsMod.setDoc(cloudDoc(),cloudData(),{merge:true}).then(function(){
+          cloudDirty=false;setSyncStatus("ok");
           if(!window.__kkCloudSavedOnce){window.__kkCloudSavedOnce=true;if(window.KK)window.KK.toast(window.KK.t("savedCloud"))}
-        }).catch(function(){})}catch(e){}
+        }).catch(function(err){
+          setSyncStatus("fail",err&&err.code?err.code+" "+(err.message||""):"");
+          clearTimeout(retryTimer);
+          if(navigator.onLine!==false)retryTimer=setTimeout(function(){if(currentUid&&cloudDirty)window.__kkCloudPush()},5000);
+        })}catch(e){setSyncStatus("fail",String((e&&e.message)||e))}
       },800);
     };
     window.__kkCloudFlush=function(){
       if(!currentUid)return Promise.resolve(false);
       clearTimeout(pushTimer);
-      try{return m.fsMod.setDoc(cloudDoc(),cloudData(),{merge:true}).then(function(){return true}).catch(function(){return false})}catch(e){return Promise.resolve(false)}
+      try{return m.fsMod.setDoc(cloudDoc(),cloudData(),{merge:true}).then(function(){cloudDirty=false;setSyncStatus("ok");return true}).catch(function(err){setSyncStatus("fail",err&&err.code?err.code+" "+(err.message||""):"");return false})}catch(e){setSyncStatus("fail",String((e&&e.message)||e));return Promise.resolve(false)}
     };
     window.__kkAuth={
       google:function(){return m.authMod.signInWithPopup(auth,provider)},
       signIn:function(email,pass){return m.authMod.signInWithEmailAndPassword(auth,email,pass)},
       signUp:function(name,email,pass){
         return m.authMod.createUserWithEmailAndPassword(auth,email,pass).then(function(cred){
-          if(name){return m.authMod.updateProfile(cred.user,{displayName:name}).then(function(){return cred})}
+          if(name){return m.authMod.updateProfile(cred.user,{displayName:name}).then(function(){currentUser=auth.currentUser;refreshAuthUI(auth.currentUser);if(window.__kkCloudPush)window.__kkCloudPush();return cred})}
           return cred;
         });
       },
@@ -1217,6 +1259,7 @@ document.getElementById("logoutBtn").addEventListener("click",function(){
         return m.authMod.updateProfile(u,{displayName:name,photoURL:photo||null}).then(function(){
           currentUser=auth.currentUser;
           try{localStorage.setItem("khoroch-kori-profile",JSON.stringify({name:u.displayName||"",photo:u.photoURL||"",email:u.email||""}))}catch(e){}
+          refreshAuthUI(auth.currentUser);
           if(window.KK){window.KK.updateHeaderAuth();window.KK.render()}
           return window.__kkCloudFlush();
         });
@@ -1230,13 +1273,32 @@ document.getElementById("logoutBtn").addEventListener("click",function(){
       getUser:function(){return auth.currentUser}
     };
     function updateAccSummary(){
-      var el=document.getElementById("accSummary");if(!el||!window.KK)return;
+      var el=document.getElementById("accSummary");if(!el||!window.KK||!window.KK.sumWhere)return;
       var s=window.KK.state;
       var mk=window.KK.nowMonth();
       var spent=window.KK.sumWhere(function(x){return window.KK.isExp(x)&&window.KK.monthKey(x.date)===mk});
       var inc=window.KK.sumWhere(function(x){return !window.KK.isExp(x)&&window.KK.monthKey(x.date)===mk});
       var left=s.budget-spent+inc;
       el.innerHTML='<div>'+window.KK.t("spent")+'<b>'+window.KK.fmt(spent)+'</b></div><div>'+window.KK.t("income")+'<b>'+window.KK.fmt(inc)+'</b></div><div>'+window.KK.t("monthLeft")+'<b>'+window.KK.fmt(left)+'</b></div>';
+    }
+    window.__kkUpdateAccSummary=updateAccSummary;
+    /* Refresh every place that shows the user's name/photo/email (header
+       chip, Settings account card, profile form). updateProfile() does NOT
+       re-fire onAuthStateChanged, so this must be called explicitly after
+       registration and profile edits — otherwise Settings keeps "User". */
+    function refreshAuthUI(u){
+      if(!u)return;
+      try{localStorage.setItem("khoroch-kori-profile",JSON.stringify({name:u.displayName||"",photo:u.photoURL||"",email:u.email||""}))}catch(e){}
+      var chip=document.getElementById("profileChip");
+      var chipImg=document.getElementById("profileChipImg");
+      var chipName=document.getElementById("profileChipName");
+      var chipIcon=document.getElementById("profileChipIcon");
+      if(chip){chip.hidden=false;if(chipName)chipName.textContent=u.displayName||(u.email||"").split("@")[0]||"User";if(chipImg){if(u.photoURL)chipImg.src=u.photoURL;chipImg.hidden=false}if(chipIcon)chipIcon.hidden=true}
+      var av=document.getElementById("accAvatar");if(av&&u.photoURL)av.src=u.photoURL;
+      var nm=document.getElementById("accName");if(nm)nm.textContent=u.displayName||"User";
+      var em=document.getElementById("accEmail");if(em)em.textContent=u.email||"";
+      fillProfileForm(u);
+      if(window.KK)window.KK.updateHeaderAuth();
     }
     function fillProfileForm(u){
       var pn=document.getElementById("profName");if(pn)pn.value=u.displayName||"";
@@ -1248,21 +1310,22 @@ document.getElementById("logoutBtn").addEventListener("click",function(){
       var out=document.getElementById("accLoggedOut"), inn=document.getElementById("accLoggedIn");
       if(u){
         currentUid=u.uid;currentUser=u;
+        cloudLoaded=false;
+        clearTimeout(cloudLoadTimer);
+        cloudLoadTimer=setTimeout(function(){cloudLoaded=true},8000);
         window.__kkAuthed=true;
         var isEmail=(u.providerData||[]).some(function(p){return p.providerId==="password"});
-        if(window.KK){window.KK.setUid(u.uid);window.KK.setAuthMode(isEmail?"email":"google")}
-        try{localStorage.setItem("khoroch-kori-profile",JSON.stringify({name:u.displayName||"",photo:u.photoURL||"",email:u.email||""}))}catch(e){}
-        var chip=document.getElementById("profileChip");
-        var chipImg=document.getElementById("profileChipImg");
-        var chipName=document.getElementById("profileChipName");
-        var chipIcon=document.getElementById("profileChipIcon");
-        if(chip){chip.hidden=false;if(chipName)chipName.textContent=u.displayName||(u.email||"").split("@")[0]||"User";if(chipImg){if(u.photoURL)chipImg.src=u.photoURL;chipImg.hidden=false}if(chipIcon)chipIcon.hidden=true}
+        if(window.KK){
+          window.KK.setUid(u.uid);window.KK.setAuthMode(isEmail?"email":"google");
+          /* Cloud-first load with local fallback: read this user's local
+             cache first (returning user, cloud unreachable), then merge
+             the cloud doc below. */
+          window.KK.loadState();window.KK.render();
+        }
+        refreshAuthUI(u);
         if(out)out.hidden=true;if(inn)inn.hidden=false;
-        var av=document.getElementById("accAvatar");if(av&&u.photoURL)av.src=u.photoURL;
-        var nm=document.getElementById("accName");if(nm)nm.textContent=u.displayName||"User";
-        var em=document.getElementById("accEmail");if(em)em.textContent=u.email||"";
-        fillProfileForm(u);
         m.fsMod.getDoc(cloudDoc()).then(function(snap){
+          cloudLoaded=true;
           if(!window.KK)return;
           var s=window.KK.state;
           if(snap.exists()){
@@ -1272,21 +1335,28 @@ document.getElementById("logoutBtn").addEventListener("click",function(){
               d.txns.forEach(function(x){if(x&&x.id!=null&&!seen[x.id])s.txns.push(x)});
             }
             if(typeof d.budget==="number")s.budget=d.budget;
-            if(Array.isArray(d.cats)&&d.cats.length)s.cats=d.cats;
+            if(Array.isArray(d.cats)&&d.cats.length){
+              /* Cloud stores categories as {bn,en} objects (Firestore
+                 rejects nested arrays); accept that and the old pair form. */
+              s.cats=d.cats.map(function(c){return Array.isArray(c)?c:(c&&typeof c==="object"?[c.bn||c.en||"",c.en||c.bn||""]:[String(c||""),String(c||"")])});
+            }
             if(d.customBudget)s.customBudget=d.customBudget;
             if(d.calc)s.calc=d.calc;
             if(d.lang==="bn"||d.lang==="en")s.lang=d.lang;
             window.KK.saveState();window.KK.render();window.KK.applyLang();
+            setSyncStatus("ok");
           }else{
             window.__kkCloudPush();
           }
           try{localStorage.removeItem("khoroch-kori-v1")}catch(e){}
           updateAccSummary();
-        }).catch(function(){updateAccSummary()});
+        }).catch(function(err){cloudLoaded=true;setSyncStatus("fail",err&&err.code?err.code:"");updateAccSummary()});
         if(window.KK)window.KK.hideAuthScreen();
       }else{
         currentUid=null;currentUser=null;
+        cloudLoaded=false;clearTimeout(cloudLoadTimer);
         window.__kkAuthed=false;
+        setSyncStatus("guest");
         if(window.KK){window.KK.setUid(null);window.KK.updateHeaderAuth();window.KK.showAuthScreen()}
         if(out)out.hidden=false;if(inn)inn.hidden=true;
       }
