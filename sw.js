@@ -1,4 +1,4 @@
-/* Khoroch Kori service worker — v9.
+/* Khoroch Kori service worker — v10.
    index.html is NETWORK-FIRST (with cache fallback): a new version must
    reach the phone instead of a stale cached copy. The rest of the app
    shell stays cache-first; Google Fonts stay network-first.
@@ -6,9 +6,38 @@
    clicks, and the daily reminder via Periodic Sync (best effort, local
    only — the browser decides when a sync runs, so it may fire late or
    not at all while the phone/browser is off). */
-var CACHE = "khoroch-kori-v9";
+var CACHE = "khoroch-kori-v10";
+/* Rotating reminder copy (v3.6, Duolingo-style) — same Bengali list as
+   the app page (REMINDER_MSGS_BN) and the GitHub Action. One line per
+   day, by day of year. */
+var KK_PUSH_MSGS = ["আজকের টাকাটা অ্যাড করো নাই, দ্রুত করে নাও 😅","আজকে কত খরচ করলা? লিখে রাখো, নাহলে ভুলে যাবা 📝","তোমার টাকার হিসাব আজকে বাকি আছে! 💸","এক মিনিট! আজকের খরচটা লিখে নাও ✍️","হিসাব না লিখলে টাকা কোথায় যায়, জানবা কেমনে? 😄"];
 var CORE = ["./", "index.html", "manifest.webmanifest",
             "icons/icon-192.png", "icons/icon-512.png", "firebase-config.js"];
+
+
+/* --- Firebase Cloud Messaging (v3.6): background push reminders.
+   Only active when a real config is present (firebase-config.js on the
+   live site has it) AND the compat scripts load. Any failure here is
+   swallowed — the rest of the service worker keeps working. --- */
+try {
+  self.window = self;
+  importScripts("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
+    "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js",
+    "firebase-config.js");
+  if (self.FIREBASE_CONFIGURED && self.firebase && self.firebase.messaging) {
+    self.firebase.initializeApp(self.FIREBASE_CONFIG);
+    var kkMessaging = self.firebase.messaging();
+    kkMessaging.onBackgroundMessage(function (payload) {
+      var n = (payload && payload.notification) || {};
+      var d = new Date();
+      var day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+      var body = n.body || KK_PUSH_MSGS[day % KK_PUSH_MSGS.length];
+      var title = n.title || "Khoroch Kori";
+      var icon = n.icon || "icons/icon-192.png";
+      return self.registration.showNotification(title, { body: body, icon: icon, badge: "icons/icon-192.png", tag: "khoroch-push" });
+    });
+  }
+} catch (e) { /* FCM unavailable — in-app + Periodic Sync reminders still work */ }
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
@@ -74,8 +103,9 @@ self.addEventListener("periodicsync", function (e) {
         if (c.lastFired !== today && due(c.time)) which = "first";
         else if (c.secondEnabled && c.lastFired2 !== today && due(c.secondTime || "22:00")) which = "second";
         if (!which) { resolve(); return; }
-        var body = "তুমি আজকের টাকাটা অ্যাড করো নাই, দ্রুত করে নাও।";
-        self.registration.showNotification("Khoroch kori", { body: body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: which === "first" ? "khoroch-daily" : "khoroch-daily-2" }).then(function () {
+        var day = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+        var body = KK_PUSH_MSGS[day % KK_PUSH_MSGS.length];
+        self.registration.showNotification("Khoroch Kori", { body: body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: which === "first" ? "khoroch-daily" : "khoroch-daily-2" }).then(function () {
           try {
             var tx2 = db.transaction("kv", "readwrite");
             tx2.objectStore("kv").put({
