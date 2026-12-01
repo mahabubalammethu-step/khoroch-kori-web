@@ -1,4 +1,4 @@
-/* Khoroch Kori service worker — v6.
+/* Khoroch Kori service worker — v7.
    index.html is NETWORK-FIRST (with cache fallback): a new version must
    reach the phone instead of a stale cached copy. The rest of the app
    shell stays cache-first; Google Fonts stay network-first.
@@ -6,7 +6,7 @@
    clicks, and the daily reminder via Periodic Sync (best effort, local
    only — the browser decides when a sync runs, so it may fire late or
    not at all while the phone/browser is off). */
-var CACHE = "khoroch-kori-v6";
+var CACHE = "khoroch-kori-v7";
 var CORE = ["./", "index.html", "manifest.webmanifest",
             "icons/icon-192.png", "icons/icon-512.png", "firebase-config.js"];
 
@@ -61,17 +61,30 @@ self.addEventListener("periodicsync", function (e) {
       get.onsuccess = function () {
         var c = get.result;
         if (!c || !c.enabled) { resolve(); return; }
+        /* Smart reminder: if an expense was already added today, never remind. */
+        if (c.hasExpense) { resolve(); return; }
         var now = new Date();
         var today = kkLocalDate(now);
-        if (c.lastFired === today) { resolve(); return; }
-        var parts = String(c.time || "21:00").split(":");
-        var sched = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +parts[0] || 21, +parts[1] || 0, 0, 0);
-        if (now.getTime() < sched.getTime()) { resolve(); return; }
-        var body = "আজকের হিসাব করেছো? আজ এখন পর্যন্ত খরচ: ৳" + (c.todayTotal || 0) + " — কিছু বাকি থাকলে এখনই যোগ করে নাও।";
-        self.registration.showNotification("Khoroch kori", { body: body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "khoroch-daily" }).then(function () {
+        function due(tstr) {
+          var parts = String(tstr || "21:00").split(":");
+          var s = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +parts[0] || 21, +parts[1] || 0, 0, 0);
+          return now.getTime() >= s.getTime();
+        }
+        var which = null;
+        if (c.lastFired !== today && due(c.time)) which = "first";
+        else if (c.secondEnabled && c.lastFired2 !== today && due(c.secondTime || "22:00")) which = "second";
+        if (!which) { resolve(); return; }
+        var body = "তুমি আজকের টাকাটা অ্যাড করো নাই, দ্রুত করে নাও।";
+        self.registration.showNotification("Khoroch kori", { body: body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: which === "first" ? "khoroch-daily" : "khoroch-daily-2" }).then(function () {
           try {
             var tx2 = db.transaction("kv", "readwrite");
-            tx2.objectStore("kv").put({ time: c.time, enabled: c.enabled, todayTotal: c.todayTotal, date: c.date, lastFired: today }, "cfg");
+            tx2.objectStore("kv").put({
+              time: c.time, enabled: c.enabled,
+              secondTime: c.secondTime, secondEnabled: c.secondEnabled,
+              todayTotal: c.todayTotal, hasExpense: c.hasExpense, date: c.date,
+              lastFired: which === "first" ? today : (c.lastFired || ""),
+              lastFired2: which === "second" ? today : (c.lastFired2 || "")
+            }, "cfg");
           } catch (err2) {}
           resolve();
         }).catch(function () { resolve(); });
