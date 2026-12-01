@@ -1,4 +1,4 @@
-// Daily reminder push — Khoroch Kori (v3.6).
+// Daily reminder push — Khoroch Kori (v3.7).
 // Runs from GitHub Actions every day at 21:00 Asia/Dhaka.
 //
 // What it reads: each user's FCM tokens + whether any expense has
@@ -18,10 +18,12 @@ const ICON = APP_URL + 'icons/icon-192.png';
 // Same Bengali list as the app page (REMINDER_MSGS_BN) and the service
 // worker (KK_PUSH_MSGS). One line per day, by day of year.
 const MSGS = [
-  'আজকের টাকাটা অ্যাড করো নাই, দ্রুত করে নাও 😅',
-  'আজকে কত খরচ করলা? লিখে রাখো, নাহলে ভুলে যাবা 📝',
-  'তোমার টাকার হিসাব আজকে বাকি আছে! 💸',
-  'এক মিনিট! আজকের খরচটা লিখে নাও ✍️',
+  'হাজার বার বললাম, তাও আজকের খরচ লিখলে না 🙏',
+  'আমি এখানে অপেক্ষা করছি… আজকের টাকাটা লিখে নাও 😢',
+  'তোমার টাকার হিসাবটা কে রাখবে, আমি ছাড়া? 💸',
+  'আজকেও লিখলে না? কাল ভুলে যাবা কিন্তু! 📝',
+  'এক মিনিট! খরচটা লিখে নাও, নাহলে হিসাব হারিয়ে যাবে ✍️',
+  'তুমি আজকের টাকাটা অ্যাড করো নাই, দ্রুত করে নাও 😅',
   'হিসাব না লিখলে টাকা কোথায় যায়, জানবা কেমনে? 😄',
 ];
 
