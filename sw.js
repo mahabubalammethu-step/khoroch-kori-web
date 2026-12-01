@@ -1,4 +1,4 @@
-/* Khoroch Kori service worker — v14.
+/* Khoroch Kori service worker — v15.
    index.html is NETWORK-FIRST (with cache fallback): a new version must
    reach the phone instead of a stale cached copy. The rest of the app
    shell stays cache-first; Google Fonts stay network-first.
@@ -6,7 +6,7 @@
    clicks, and the daily reminder via Periodic Sync (best effort, local
    only — the browser decides when a sync runs, so it may fire late or
    not at all while the phone/browser is off). */
-var CACHE = "khoroch-kori-v14";
+var CACHE = "khoroch-kori-v15";
 /* Rotating reminder copy (v3.7, Duolingo-style) — same Bengali list as
    the app page (REMINDER_MSGS_BN) and the GitHub Action. One line per
    day, by day of year. */
