@@ -1,11 +1,11 @@
 // Daily reminder push — Khoroch Kori (v3.7).
 // Runs from GitHub Actions every day at 21:00 Asia/Dhaka.
 //
-// What it reads: each user's FCM tokens + whether any expense has
+// What it reads: each user's FCM tokens + whether any entry has
 // TODAY'S date. Nothing else is read, copied, logged or exported — no
 // names, emails, amounts, notes or past expenses leave Firestore.
 // What it writes: an FCM push (title + one rotating line) to users who
-// did NOT add an expense today, plus deletion of dead FCM tokens
+// did NOT add any entry today, plus deletion of dead FCM tokens
 // (registration-token-not-registered) so future runs stay clean.
 //
 // Needs: FIREBASE_SERVICE_ACCOUNT env var = the Firebase service-account
@@ -80,10 +80,10 @@ async function main() {
     if (!tokens.length) continue;
     withTokens += 1;
 
-    // Today's-date check only: did this user add an EXPENSE dated today?
+    // Today's-date check only: did this user add ANY entry dated today?
     const data = u.data() || {};
     const txns = Array.isArray(data.txns) ? data.txns : [];
-    const hasToday = txns.some((t) => t && t.type === 'expense' && t.date === today);
+    const hasToday = txns.some((t) => t && t.date === today);
     if (hasToday) {
       skippedAlreadyTracked += 1;
       continue;
