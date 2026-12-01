@@ -1,0 +1,33 @@
+# Daily reminder push — Khoroch Kori (v3.6)
+# Runs every day at 21:00 Asia/Dhaka (15:00 UTC). Sends an FCM push ONLY
+# to users who have a stored FCM token AND did not add an expense today.
+# The service-account JSON comes from the GitHub secret
+# FIREBASE_SERVICE_ACCOUNT — no key is ever committed to this repo.
+name: Daily reminder push
+
+on:
+  schedule:
+    - cron: '0 15 * * *' # 21:00 Asia/Dhaka
+  workflow_dispatch: # manual run from the Actions tab
+
+jobs:
+  send-reminders:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install firebase-admin
+        working-directory: .github/workflows
+        run: npm install --no-audit --no-fund firebase-admin
+
+      - name: Send daily reminders
+        working-directory: .github/workflows
+        run: node send-reminders.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
