@@ -1,4 +1,4 @@
-/* Khoroch Kori service worker — v16.
+/* Khoroch Kori service worker — v17.
    index.html is NETWORK-FIRST (with cache fallback): a new version must
    reach the phone instead of a stale cached copy. The rest of the app
    shell stays cache-first; Google Fonts stay network-first.
@@ -6,13 +6,17 @@
    clicks, and the daily reminder via Periodic Sync (best effort, local
    only — the browser decides when a sync runs, so it may fire late or
    not at all while the phone/browser is off). */
-var CACHE = "khoroch-kori-v16";
+var CACHE = "khoroch-kori-v17";
 /* Rotating reminder copy (v3.7, Duolingo-style) — same Bengali list as
    the app page (REMINDER_MSGS_BN) and the GitHub Action. One line per
    day, by day of year. */
 var KK_PUSH_MSGS = ["হাজার বার বললাম, তাও আজকের খরচ লিখলে না 🙏","আমি এখানে অপেক্ষা করছি… আজকের টাকাটা লিখে নাও 😢","তোমার টাকার হিসাবটা কে রাখবে, আমি ছাড়া? 💸","আজকেও লিখলে না? কাল ভুলে যাবা কিন্তু! 📝","এক মিনিট! খরচটা লিখে নাও, নাহলে হিসাব হারিয়ে যাবে ✍️","তুমি আজকের টাকাটা অ্যাড করো নাই, দ্রুত করে নাও 😅","হিসাব না লিখলে টাকা কোথায় যায়, জানবা কেমনে? 😄"];
 var CORE = ["./", "index.html", "manifest.webmanifest",
-            "icons/icon-192.png", "icons/icon-512.png", "firebase-config.js"];
+            "icons/icon-192.png", "icons/icon-512.png", "firebase-config.js",
+            "icons/cat-food.png", "icons/cat-transport.png", "icons/cat-shopping.png",
+            "icons/cat-bills.png", "icons/cat-education.png", "icons/cat-health.png",
+            "icons/cat-entertainment.png", "icons/cat-personal.png",
+            "icons/cat-others.png", "icons/cat-income.png"];
 
 
 /* --- Firebase Cloud Messaging (v3.6): background push reminders.
