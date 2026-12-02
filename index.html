@@ -268,11 +268,10 @@ html[data-theme="dark"] .theme-toggle .tt-moon{display:none}
 .pw-toggle{position:absolute;right:6px;top:6px;min-width:40px;min-height:34px;border:0;background:transparent;font-size:17px;color:var(--muted)}
 .linkbtn{border:0;background:transparent;color:var(--brand);font-weight:700;padding:10px 4px;min-height:40px;display:inline-block}
 .or{color:var(--muted);font-weight:600;margin:14px 0 10px}
-/* --- v3.9.2: unified "Log in or sign up" auth screen --- */
-.auth-title{margin:14px 0 4px;font-size:21px}
-.auth-sub{margin:0 0 12px;font-size:13px}
-.auth-email-line{margin:0 0 10px;font-size:13px;color:var(--muted);text-align:left}
-.auth-email-line .linkbtn{padding:0 2px;min-height:0;display:inline}
+/* --- v3.9.3: minimal two-form auth screen (Log in / Create account) --- */
+.auth-title{margin:14px 0 10px;font-size:21px}
+.auth-switch{margin:12px 0 0;text-align:center;font-size:14px;color:var(--muted)}
+.auth-switch .linkbtn{padding:0 2px;min-height:0;display:inline}
 #authErr{margin:10px 0;text-align:left}
 .btn[disabled]{opacity:.6;cursor:wait}
 .spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite;vertical-align:-2px}
@@ -492,54 +491,52 @@ body.logged-out .wrap,body.logged-out .tabs{display:none !important}
   <div class="auth-card">
     <img src="icons/logo-transparent.png" alt="Khoroch kori logo">
     <h1>Khoroch <span class="wm-kori">Kori</span></h1>
-    <p class="tag" data-i="loginSub">তোমার প্রতিদিনের খরচের হিসাব — নিজের অ্যাকাউন্টে সেভ রাখো</p>
-    <h2 class="auth-title" data-i="authUnifiedTitle">লগইন বা অ্যাকাউন্ট খোলো</h2>
-    <p class="muted auth-sub" data-i="authUnifiedSub">একটাই স্ক্রিন — Google দিয়ে, বা ইমেইল দিয়ে ঢুকো।</p>
     <div class="alert" id="authErr" hidden></div>
-    <p class="fb-msg" id="authSetupMsg" hidden data-i="authSetup">লগইন চালু করতে Firebase সেটআপ লাগবে — সেটআপ এখনো হয়নি। সেটআপ হলে এই স্ক্রিন থেকেই ইমেইল বা Google দিয়ে লগইন করতে পারবে।</p>
+    <p class="fb-msg" id="authSetupMsg" hidden>Sign-in needs Firebase setup.</p>
     <button class="google-btn" id="googleBtnAuth" type="button">
       <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-      <span data-i="googleBtn">Continue with Google</span>
+      <span>Continue with Google</span>
     </button>
-    <div class="or" data-i="authOr">— অথবা —</div>
-    <form id="authForm" novalidate>
-      <div id="authNameRow" hidden>
-        <label for="authName" data-i="authName">নাম</label>
-        <input id="authName" type="text" autocomplete="name" placeholder="">
-      </div>
-      <div id="authEmailRow">
-        <label for="authEmail" data-i="authEmail">ইমেইল</label>
-        <input id="authEmail" type="email" autocomplete="email" placeholder="name@gmail.com">
-      </div>
-      <p class="auth-email-line" id="authStepEmail" hidden><strong id="authStepEmailTxt"></strong> · <button class="linkbtn" id="authChangeEmail" type="button" data-i="authChangeEmail">অন্য ইমেইল ব্যবহার করো</button></p>
-      <div id="authPassRow" hidden>
-      <label for="authPass" data-i="authPass">পাসওয়ার্ড</label>
+    <div class="or">OR</div>
+    <form id="authLoginForm" novalidate>
+      <h2 class="auth-title">Log in</h2>
+      <label for="authEmail">Email</label>
+      <input id="authEmail" type="email" autocomplete="email" placeholder="name@gmail.com">
+      <label for="authPass">Password</label>
       <div class="pw-wrap">
         <input id="authPass" type="password" autocomplete="current-password" minlength="6" placeholder="••••••••">
         <button type="button" id="authPwToggle" class="pw-toggle" aria-label="Show password"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
-      </div>
-      <div id="authPass2Row" hidden>
-        <label for="authPass2" data-i="authPass2">পাসওয়ার্ড আবার লেখো</label>
-        <input id="authPass2" type="password" autocomplete="new-password" minlength="6" placeholder="••••••••">
-      </div>
-      <div class="alert" id="authGoogleOnly" hidden data-i="authGoogleOnly">এই ইমেইল দিয়ে Google-এ অ্যাকাউন্ট খোলা আছে — উপরের “Continue with Google” দিয়ে ঢুকো।</div>
-      <button class="btn block" id="authSubmit" type="submit"><span id="authSubmitTxt" data-i="authContinue">চালিয়ে যাও</span></button>
-      <button class="linkbtn" id="authForgot" type="button" data-i="authForgot" hidden>পাসওয়ার্ড ভুলে গেছো?</button>
-      <button class="linkbtn" id="authBackLogin" type="button" hidden data-i="authBackLogin">← লগইনে ফিরে যাও</button>
+      <button class="btn block" id="authLoginBtn" type="submit">Log in</button>
+      <button class="linkbtn" id="authForgot" type="button">Forgot password?</button>
+      <p class="auth-switch">New to Khoroch Kori? <button class="linkbtn" id="authToSignup" type="button">Create account</button></p>
     </form>
-    <button class="btn secondary block" id="authGuestBtn" type="button" hidden data-i="authGuestBtn">Guest হিসেবে চালাও</button>
+    <form id="authSignupForm" novalidate hidden>
+      <h2 class="auth-title">Create account</h2>
+      <label for="authName">Name</label>
+      <input id="authName" type="text" autocomplete="name" placeholder="">
+      <label for="authEmail2">Email</label>
+      <input id="authEmail2" type="email" autocomplete="email" placeholder="name@gmail.com">
+      <label for="authPassS">Password</label>
+      <input id="authPassS" type="password" autocomplete="new-password" minlength="6" placeholder="••••••••">
+      <label for="authPass2">Confirm password</label>
+      <input id="authPass2" type="password" autocomplete="new-password" minlength="6" placeholder="••••••••">
+      <button class="btn block" id="authSignupBtn" type="submit">Create account</button>
+      <p class="auth-switch">Already have an account? <button class="linkbtn" id="authToLogin" type="button">Log in</button></p>
+    </form>
+    <form id="authResetForm" novalidate hidden>
+      <h2 class="auth-title">Reset password</h2>
+      <label for="authResetEmail">Email</label>
+      <input id="authResetEmail" type="email" autocomplete="email" placeholder="name@gmail.com">
+      <button class="btn block" id="authResetBtn" type="submit">Send reset link</button>
+      <p class="auth-switch"><button class="linkbtn" id="authResetBack" type="button">← Back to log in</button></p>
+    </form>
+    <button class="btn secondary block" id="authGuestBtn" type="button" hidden>Continue as guest</button>
     <div class="install-block" style="margin-top:16px">
-      <button class="btn block install-btn" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i="installBtn">অ্যাপ ডাউনলোড করো · Install App</span></button>
-      <p class="muted install-done" style="margin:8px 0 0;text-align:center" hidden data-i="installDone">ইনস্টল করা আছে ✓ — হোম স্ক্রিনের আইকন থেকে খুলো।</p>
-      <div class="install-steps muted" style="margin-top:8px">
-        <p style="margin:4px 0;font-size:13px" data-i="installHow1">Android Chrome: ⋮ মেনু &gt; “Add to Home screen / Install app” চাপ দাও</p>
-        <p style="margin:4px 0;font-size:13px" data-i="installHow2">iPhone Safari: Share বোতাম &gt; “Add to Home Screen” চাপ দাও</p>
-      </div>
+      <button class="btn block install-btn" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Install App</span></button>
     </div>
   </div>
 </div>
-
 <div class="wrap">
   <div id="updateBar" class="update-bar" hidden><span data-i="updateAvail">নতুন ভার্সন এসেছে</span><button id="updateBtn" class="btn small" type="button" data-i="updateNow">আপডেট করো</button></div>
   <header class="top">
@@ -672,7 +669,7 @@ body.logged-out .wrap,body.logged-out .tabs{display:none !important}
       <div id="recentList"></div>
       <div id="recentPager" class="pager"></div>
     </section>
-    <p class="muted" style="text-align:center;font-size:12px" id="homeVer">v3.9.2</p>
+    <p class="muted" style="text-align:center;font-size:12px" id="homeVer">v3.9.3</p>
     <p class="muted" style="text-align:center;font-size:12px;margin-top:2px">Developed by Mahabub Alam Methu</p>
   </main>
 
@@ -766,7 +763,7 @@ body.logged-out .wrap,body.logged-out .tabs{display:none !important}
   </div>
   <div class="card">
     <h2 data-i="verTitle">ভার্সন ও আপডেট · Version &amp; update</h2>
-    <div class="set-row"><div class="grow"><div class="t">Khoroch Kori</div><div class="s" id="repVersion" data-i="appVersion">ভার্সন v3.9.2</div></div><span class="sync-pill ok" id="repVerPill">✓</span></div>
+    <div class="set-row"><div class="grow"><div class="t">Khoroch Kori</div><div class="s" id="repVersion" data-i="appVersion">ভার্সন v3.9.3</div></div><span class="sync-pill ok" id="repVerPill">✓</span></div>
     <p class="muted" style="margin:10px 0 0" data-i="verNote">অটো-সেভ চালু — তোমার হিসাব নিজে নিজে তোমার অ্যাকাউন্টে সেভ হয়।</p>
     <button class="btn secondary block" id="repCheckUpdate" type="button" data-i="verCheck">আপডেট চেক করো</button>
     <button class="btn block" id="repUpdateBtn" type="button" data-i="updateNow" hidden>আপডেট করো</button>
@@ -844,20 +841,23 @@ body.logged-out .wrap,body.logged-out .tabs{display:none !important}
     <div class="menu-head"><button type="button" class="menu-back" aria-label="Back">‹</button><h2 data-i="menuNotif">নোটিফিকেশন</h2></div>
     <div class="card">
       <h2 data-i="notifTitle">নোটিফিকেশন · Notifications</h2>
-      <div class="set-row"><div class="grow"><div class="t" data-i="notifDaily">দৈনিক রিমাইন্ডার · Daily reminder</div><div class="s" data-i="notifDesc">আজকের হিসাব না করলে একবার মনে করিয়ে দেবে।</div></div><button class="btn secondary small" id="notifToggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><line x1="2" y1="2" x2="22" y2="22"/></svg><span>বন্ধ</span></button></div>
+      <div class="set-row"><div class="grow"><div class="t" data-i="notifDaily">দৈনিক রিমাইন্ডার · Daily reminder</div></div><button class="btn secondary small" id="notifToggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><line x1="2" y1="2" x2="22" y2="22"/></svg><span>বন্ধ</span></button></div>
       <div class="set-row"><div class="grow"><div class="t" data-i="notifTime">সময় · Time</div></div><input id="notifTime" type="time" value="21:00" style="max-width:130px"></div>
-      <div class="set-row"><div class="grow"><div class="t" data-i="notifSecond">দ্বিতীয় রিমাইন্ডার · Second reminder</div><div class="s" data-i="notifSecondDesc">প্রথম রিমাইন্ডারের পরেও কিছু না যোগ করলে আবার মনে করিয়ে দেবে।</div></div><button class="btn secondary small" id="notifToggle2" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>চালু</span></button></div>
+      <div class="set-row"><div class="grow"><div class="t" data-i="notifSecond">দ্বিতীয় রিমাইন্ডার · Second reminder</div></div><button class="btn secondary small" id="notifToggle2" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>চালু</span></button></div>
       <div class="set-row"><div class="grow"><div class="t" data-i="notifSecondTime">দ্বিতীয় রিমাইন্ডারের সময় · Second time</div></div><input id="notifTime2" type="time" value="22:00" style="max-width:130px"></div>
-      <div class="set-row"><div class="grow"><div class="t" data-i="notifTest">টেস্ট নোটিফিকেশন · Test</div><div class="s" data-i="notifSmart">শুধু তখনই আসবে যখন আজকের কোনো হিসাব যোগ করা হয়নি।</div></div><button class="btn secondary small" id="notifTestBtn" type="button" data-i="notifTestBtn">পরীক্ষা করো</button></div>
+      <div class="set-row"><div class="grow"><div class="t" data-i="customRemindTitle">মনে করিয়ে দাও · Remind me at</div></div><input id="customRemindTime" type="time" style="max-width:130px"></div>
+      <div class="custom-remind-chips" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0">
+        <button class="btn secondary small" type="button" data-custom-remind="10" data-i="customRemind10">১০ মিনিট পর</button>
+        <button class="btn secondary small" type="button" data-custom-remind="30" data-i="customRemind30">৩০ মিনিট পর</button>
+        <button class="btn secondary small" type="button" data-custom-remind="60" data-i="customRemind60">১ ঘণ্টা পর</button>
+      </div>
+      <p class="muted" id="customRemindLine" style="margin:8px 0 0" hidden><span id="customRemindLineTxt"></span> <button class="linkbtn" id="customRemindClear" type="button" aria-label="Clear" style="padding:0 4px;min-height:0">×</button></p>
+      <div class="set-row"><div class="grow"><div class="t" data-i="notifTest">টেস্ট নোটিফিকেশন · Test</div></div><button class="btn secondary small" id="notifTestBtn" type="button" data-i="notifTestBtn">পরীক্ষা করো</button></div>
       <div class="set-row"><div class="grow"><div class="t" data-i="soundTitle">অ্যালার্ট সাউন্ড</div><div class="s" data-i="soundText">লিমিট পার হলে একই দুই-টোন চাইম বাজবে।</div></div><div style="display:flex;gap:8px;flex:none"><button class="btn secondary small" id="soundTest" type="button" data-i="soundTest">সাউন্ড টেস্ট করো</button><button class="btn secondary small" id="soundToggle" type="button" aria-label="Alert sound"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>ON</span></button></div></div>
       <h3 data-i="remSoundTitle">রিমাইন্ডার সাউন্ড · Reminder sound</h3>
       <div id="soundList"></div>
-      <div class="sound-row" id="customSoundRow"><div class="grow"><div class="t" data-i="remSoundCustom">নিজের সাউন্ড</div><div class="s" id="customSoundName" data-i="remSoundCustomDesc">ফোন থেকে যেকোনো অডিও বেছে নাও — রিমাইন্ডারে ওই সাউন্ডই বাজবে।</div></div><div style="display:flex;gap:6px;flex:none"><button class="btn secondary small" id="customSoundPlay" type="button" aria-label="Play"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg></button><button class="btn secondary small" id="customSoundRemove" type="button" aria-label="Remove" hidden>✕</button><button class="btn secondary small" id="customSoundPick" type="button" data-i="remSoundPick">বেছে নাও</button></div></div>
+      <div class="sound-row" id="customSoundRow"><div class="grow"><div class="t" data-i="remSoundCustom">নিজের সাউন্ড</div><div class="s" id="customSoundName"></div></div><div style="display:flex;gap:6px;flex:none"><button class="btn secondary small" id="customSoundPlay" type="button" aria-label="Play"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg></button><button class="btn secondary small" id="customSoundRemove" type="button" aria-label="Remove" hidden>✕</button><button class="btn secondary small" id="customSoundPick" type="button" data-i="remSoundPick">বেছে নাও</button></div></div>
       <input type="file" id="customSoundInput" accept="audio/*" hidden>
-      <p class="muted" style="margin:10px 0 0" data-i="remSoundNote">অ্যাপ খোলা থাকলে সাউন্ড বাজে — লক থাকলে ফোনের নিজের সাউন্ড।</p>
-      <p class="muted" style="margin:10px 0 0" data-i="notifNote">ফোন বন্ধ থাকলে নোটিফিকেশন আসবে না — মাঝে মাঝে অ্যাপ খুলো।</p>
-      <p class="muted" style="margin:6px 0 0" data-i="notifPermNote">অনুমতি না দিলে ব্রাউজারের সেটিংস থেকে Notifications allow করো।</p>
-      <p class="muted" style="margin:6px 0 0" data-i="notifPushNote">ফোন অন থাকলে অ্যাপ বন্ধ থাকলেও রাত ৯টায় পুশ আসবে — সেটআপ হলে।</p>
     </div>
   </section>
 
@@ -874,7 +874,7 @@ body.logged-out .wrap,body.logged-out .tabs{display:none !important}
     <div class="menu-head"><button type="button" class="menu-back" aria-label="Back">‹</button><h2 data-i="menuAbout">অ্যাবাউট</h2></div>
     <div class="card">
       <h2 data-i="setAbout">অ্যাপ সম্পর্কে · About</h2>
-      <div class="set-row"><div class="t">Khoroch Kori</div><span class="muted" data-i="appVersion">ভার্সন v3.9.2</span></div>
+      <div class="set-row"><div class="t">Khoroch Kori</div><span class="muted" data-i="appVersion">ভার্সন v3.9.3</span></div>
       <p class="muted" style="margin:10px 0 0" data-i="aboutText">প্রতিদিনের খরচের হিসাব — নিজের অ্যাকাউন্টে নিরাপদে সেভ থাকে।</p>
       <p class="dev-credit-about">Developed by Mahabub Alam Methu</p>
       <div class="install-block" style="margin-top:14px">
@@ -972,8 +972,8 @@ body.logged-out .wrap,body.logged-out .tabs{display:none !important}
 (function(){
 "use strict";
 var T = {
- bn:{tagline:"প্রতিদিনের খরচের হিসাব",remTitle:"আজকের হিসাব করেছো?",remBtn:"যোগ করো",monthLeft:"এই মাসে বাকি আছে",budget:"মাসের বাজেট",spent:"এই মাসে খরচ",income:"এই মাসে আয়",today:"আজকের খরচ",dailyLimit:"দৈনিক লিমিট",week:"এই সপ্তাহে খরচ",addTitle:"খরচ / আয় যোগ করো",editTitle:"হিসাব এডিট করো",expense:"খরচ",incomeWord:"আয়",amount:"টাকার পরিমাণ (৳)",date:"তারিখ",category:"ক্যাটাগরি",note:"নোট (ঐচ্ছিক)",save:"যোগ করো",saveEdit:"সেভ করো",cancel:"বাতিল",recent:"সাম্প্রতিক হিসাব",chartTitle:"শেষ ৭ দিনের খরচ",catTitle:"ক্যাটাগরি অনুযায়ী এই মাস",budgetSet:"মাসের বাজেট",budgetLabel:"বাজেট (৳) — দৈনিক লিমিট অটো হিসাব হবে",budgetSave:"বাজেট সেভ করো",catSet:"ক্যাটাগরি",catAdd:"ক্যাটাগরি যোগ করো",soundTitle:"অ্যালার্ট সাউন্ড",soundText:"লিমিট পার হলে একই দুই-টোন চাইম বাজবে।",soundTest:"সাউন্ড টেস্ট করো",backupTitle:"ব্যাকআপ — ডাউনলোড / রিস্টোর",backupText:"লগইনে থাকলে হিসাব ক্লাউডে সেভ থাকে — ব্যাকআপ রাখলে পরে ফেরত পাবে।",restore:"ব্যাকআপ ফাইল থেকে রিস্টোর (JSON)",installTitle:"ফোনে ইনস্টল করো",st1:"এই পেজটা ফোনের Chrome ব্রাউজারে খোলো",st2:"Chrome-এর ⋮ মেনুতে চাপ দাও",st3:"“Add to Home screen / Install app” বেছে নাও",st4:"হোম স্ক্রিনে Khoroch Kori-এর আইকন আসবে।",installNote:"ওয়েব অ্যাপ — ব্রাউজার থেকেই ইনস্টল হয়।",installBtn:"অ্যাপ ডাউনলোড করো · Install App",installDone:"ইনস্টল করা আছে ✓ — হোম স্ক্রিনের আইকন থেকে খুলো।",installHow1:"Android Chrome: ⋮ মেনু > “Add to Home screen / Install app” চাপ দাও",installHow2:"iPhone Safari: Share বোতাম > “Add to Home Screen” চাপ দাও",tabHome:"হোম",tabChart:"চার্ট",tabCal:"ক্যালেন্ডার",tabSet:"সেটিংস",empty:"এখনো কোনো হিসাব নেই। উপরে প্রথম খরচটা যোগ করো।",emptyDay:"এই দিনে কোনো হিসাব নেই।",overDaily:"আজকের খরচ দৈনিক লিমিট পার হয়ে গেছে!",overWeek:"এই সপ্তাহের খরচ সাপ্তাহিক লিমিট পার হয়ে গেছে!",overMonth:"এই মাসের খরচ মাসের বাজেট পার হয়ে গেছে!",needAmount:"আগে টাকার পরিমাণ লেখো",added:"যোগ হয়েছে ✓",updated:"আপডেট হয়েছে ✓",deleted:"মুছে ফেলা হয়েছে",budgetSaved:"বাজেট সেভ হয়েছে ✓",restored:"ব্যাকআপ রিস্টোর হয়েছে ✓",restoreFail:"ফাইলটা পড়া যায়নি",ofBudget:"বাজেটের",spentWord:"খরচ হয়েছে",remTextA:"আজ এখন পর্যন্ত খরচ:",remTextB:"কিছু বাকি থাকলে এখনই যোগ করে নাও।",limitLine:"লাল বার = দৈনিক লিমিটের বেশি খরচ। দৈনিক লিমিট:",cbTitle:"কাস্টম বাজেট · Custom Budget",cbAmount:"বাজেটের টাকা (৳)",cbMode:"সময়কাল · Period",cbModeMonth:"মাসের বাকি দিনগুলো",cbModeDays:"নির্দিষ্ট দিনের সংখ্যা",cbModeRange:"তারিখ থেকে তারিখ",cbDays:"কত দিনের জন্য?",cbStart:"শুরুর তারিখ",cbEnd:"শেষ তারিখ",cbSave:"কাস্টম বাজেট সেভ করো",cbClear:"মুছে ফেলো",cbSaved:"কাস্টম বাজেট সেভ হয়েছে ✓",cbCleared:"কাস্টম বাজেট মুছে ফেলা হয়েছে",cbNeedAmount:"আগে বাজেটের টাকা লেখো",cbDaysLeft:"দিন বাকি",cbMoneyLeft:"টাকা বাকি",cbPerDay:"দিনে খরচ করতে পারবে",cbSpentSoFar:"এই সময়ে খরচ হয়েছে",cbNoBudget:"এখনো কাস্টম বাজেট সেট করা হয়নি — উপরে টাকা আর সময়কাল বসালেই অটো সেভ হবে।",rwTitle:"টাকা কয়দিন চলবে? · How long will it last?",rwMoney:"হাতে এখন কত টাকা আছে? (৳)",rwDaily:"দিনে গড়ে কত খরচ করো? (৳)",rwTarget:"কোন তারিখ পর্যন্ত চালাতে চাও? (ঐচ্ছিক)",rwHint:"দৈনিক খরচ শেষ ৭ দিনের হিসাব থেকে অটো বসে — চাইলে বদলে নিতে পারো।",rwDays:"এই টাকায় {n} দিন চলবে",rwRunsOut:"টাকা শেষ হবে:",rwToLast:"এই তারিখ পর্যন্ত চালাতে দিনে {amt} করে খরচ করতে পারবে",rwNeed:"টাকার পরিমাণ আর দৈনিক খরচ লেখো",loginSub:"তোমার প্রতিদিনের খরচের হিসাব — নিজের অ্যাকাউন্টে সেভ রাখো",googleBtn:"Continue with Google",guestBtn:"Guest হিসেবে চালাও · Continue as guest",loginShort:"লগইন",loginModalTitle:"লগইন · Login",loginModalNote:"লগইন করলে তোমার হিসাব তোমার অ্যাকাউন্টে সেভ থাকবে, অন্য ফোনেও পাবে।",closeBtn:"বন্ধ করো · Close",fbPending:"Google লগইন এখনো সেটআপ হয়নি — আপাতত Guest হিসেবে চালাও।",accountTitle:"অ্যাকাউন্ট · Account",accountOut:"Guest হিসেবে চালাচ্ছো — হিসাব শুধু এই ফোনেই থাকবে।",logoutBtn:"লগআউট · Log out",guestMode:"Guest",welcomeBack:"স্বাগতম ✓",cbGoText:"নিজের মতো করে বাজেট বসাও — কত টাকা, কয়দিনের জন্য — আর দেখো দিনে কত খরচ করতে পারবে।",cbGoBtn:"কাস্টম বাজেট সেট করো →",authLoginTab:"লগইন",authRegTab:"রেজিস্টার",authEmail:"ইমেইল",authPass:"পাসওয়ার্ড",authName:"নাম",authPass2:"পাসওয়ার্ড আবার লেখো",authForgot:"পাসওয়ার্ড ভুলে গেছো?",authForgotTitle:"পাসওয়ার্ড রিসেট করো",authResetSend:"রিসেট লিংক পাঠাও",authBackLogin:"← লগইনে ফিরে যাও",authLoginBtn:"লগইন করো",authRegBtn:"অ্যাকাউন্ট বানাও",authOr:"— অথবা —",authUnifiedTitle:"লগইন বা অ্যাকাউন্ট খোলো",authUnifiedSub:"একটাই স্ক্রিন — Google দিয়ে, বা ইমেইল দিয়ে ঢুকো।",authContinue:"চালিয়ে যাও",authChangeEmail:"অন্য ইমেইল ব্যবহার করো",authGoogleOnly:"এই ইমেইল দিয়ে Google-এ অ্যাকাউন্ট খোলা আছে — উপরের “Continue with Google” দিয়ে ঢুকো।",authSetup:"লগইন চালু করতে Firebase সেটআপ লাগবে — সেটআপ এখনো হয়নি। সেটআপ হলে এই স্ক্রিন থেকেই ইমেইল বা Google দিয়ে লগইন করতে পারবে।",authGuestBtn:"Guest হিসেবে চালাও",authLoading:"অপেক্ষা করো…",authNeedEmail:"সঠিক ইমেইল লেখো",authNeedPass:"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে",authNeedName:"নাম লেখো",authPassMismatch:"দুই পাসওয়ার্ড মিলছে না",authResetSent:"রিসেট লিংক পাঠানো হয়েছে ✓ — ইমেইল চেক করো",authErrInvalidEmail:"ইমেইল ঠিকানা সঠিক নয়",authErrUserNotFound:"এই ইমেইলে কোনো অ্যাকাউন্ট নেই",authErrWrongPass:"পাসওয়ার্ড ভুল হয়েছে",authErrInvalidCred:"ইমেইল বা পাসওয়ার্ড ভুল হয়েছে",authErrEmailInUse:"এই ইমেইলে আগেই অ্যাকাউন্ট আছে — লগইন করো",authErrWeakPass:"পাসওয়ার্ড খুব দুর্বল — কমপক্ষে ৬ অক্ষর দাও",authErrTooMany:"অনেকবার ভুল চেষ্টা হয়েছে — একটু পরে আবার চেষ্টা করো",authErrNetwork:"ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করো",authErrPopup:"Google লগইন বন্ধ হয়ে গেছে — আবার চেষ্টা করো",authErrUnknown:"কিছু একটা ভুল হয়েছে — আবার চেষ্টা করো",authErrNotAllowed:"এই লগইন পদ্ধতি চালু নয়",profEditTitle:"প্রোফাইল এডিট করো",profName:"নাম",profSave:"প্রোফাইল সেভ করো",profSaved:"প্রোফাইল সেভ হয়েছে ✓",passTitle:"পাসওয়ার্ড বদলাও",curPass:"বর্তমান পাসওয়ার্ড",newPass:"নতুন পাসওয়ার্ড",passChange:"পাসওয়ার্ড বদলাও",passChanged:"পাসওয়ার্ড বদলে গেছে ✓",passGoogleOnly:"Google অ্যাকাউন্টের পাসওয়ার্ড এখানে বদলানো যায় না।",logoutOther:"লগআউট করলে আবার লগইন স্ক্রিন আসবে — অন্য অ্যাকাউন্ট দিয়ে ঢুকতে পারবে।",tabHist:"ইতিহাস",tabRep:"রিপোর্ট",histTitle:"হিসাবের ইতিহাস · Expense History",histSearch:"খুঁজুন — নোট বা ক্যাটাগরি লেখো",histAll:"সব ক্যাটাগরি",histFrom:"শুরুর তারিখ",histTo:"শেষ তারিখ",histClear:"ফিল্টার মুছো",histCount:"{n} টা হিসাব পাওয়া গেছে",histEmpty:"এই খোঁজে কিছু পাওয়া যায়নি।",delTitle:"মুছে ফেলবে?",delMsg:"এই হিসাবটা মুছে ফেললে আর ফেরত পাবে না।",delYes:"হ্যাঁ, মুছে ফেলো",repTitle:"রিপোর্ট · Reports",repMonth:"মাসের রিপোর্ট",repMonthPick:"মাস বাছাই করো",repYear:"বছরের রিপোর্ট",repYearPick:"বছর বাছাই করো",repYearChart:"গত ১২ মাসের খরচ",repCompare:"মাসের তুলনা (শেষ ৬ মাস)",repRange:"নিজের তারিখ বাছাই করো",repRangeBtn:"রিপোর্ট দেখাও",repSpent:"খরচ",repIncome:"আয়",repCount:"হিসাবের সংখ্যা",repDailyAvg:"দিনে গড় খরচ",repTopCat:"সবচেয়ে বেশি খরচ",repVsPrev:"আগের মাসের তুলনায়",repNoData:"এই সময়ে কোনো হিসাব নেই।",yearLabel:"এই বছর",totalLabel:"মোট হিসাব",saving:"সেভ হচ্ছে…",savedCloud:"অ্যাকাউন্টে সেভ হয়েছে ✓",logoutWarnTitle:"ইন্টারনেট নেই",logoutWarnMsg:"এখন লগআউট করলে এই ফোনে সেভ না হওয়া নতুন হিসাব হারিয়ে যেতে পারে। ইন্টারনেট এলে আবার চেষ্টা করো, নয়তো তবুও লগআউট করো।",logoutWarnYes:"তবুও লগআউট করো",pwShow:"পাসওয়ার্ড দেখাও",pwHide:"পাসওয়ার্ড লুকাও",syncOk:"ক্লাউডে সেভ হয়েছে ✓",syncFail:"সিঙ্ক হয়নি — আবার চেষ্টা হবে",syncing:"সিঙ্ক হচ্ছে…",syncGuest:"Guest — শুধু এই ফোনে",syncOff:"ক্লাউড বন্ধ আছে",saveFail:"সেভ হয়নি! আবার চেষ্টা করো",savePhoneOnly:"শুধু এই ফোনে",saveGuestNote:"Guest — হিসাব শুধু এই ফোনেই থাকবে। লগইন করলে ক্লাউডে ব্যাকআপ হবে।",lastSaved:"সেভ হয়েছে",setPrefs:"পছন্দ · Preferences",setLang:"ভাষা · Language",setBudgetCats:"বাজেট ও ক্যাটাগরি · Budget & categories",setData:"ডেটা ও গোপনীয়তা · Data & privacy",setAbout:"অ্যাপ সম্পর্কে · About",autoSaveTitle:"অটো-সেভ · Auto-save",autoSaveOn:"চালু আছে — তোমার হিসাব নিজে নিজে তোমার অ্যাকাউন্টে (ক্লাউডে) সেভ হয়। Guest হিসেবে চালালে হিসাব শুধু এই ফোনেই থাকে।",appVersion:"ভার্সন v3.9.2",aboutText:"প্রতিদিনের খরচের হিসাব — নিজের অ্যাকাউন্টে নিরাপদে সেভ থাকে।",expBackupTitle:"ব্যাকআপ · Backup",expBackupBtn:"⬇ ব্যাকআপ ডাউনলোড করো",autoSaveNote:"অটো-সেভ চালু — তোমার হিসাব নিজে নিজে তোমার অ্যাকাউন্টে সেভ হয়।",installTip:"Chrome-এর ⋮ মেনু > “Add to Home screen” চাপ দাও",notifTitle:"নোটিফিকেশন · Notifications",notifDaily:"দৈনিক রিমাইন্ডার · Daily reminder",notifDesc:"আজকের হিসাব না করলে একবার মনে করিয়ে দেবে।",notifTime:"সময় · Time",notifNote:"ফোন বন্ধ থাকলে নোটিফিকেশন আসবে না — মাঝে মাঝে অ্যাপ খুলো।",notifOn:"চালু",notifOff:"বন্ধ",notifNeedPerm:"নোটিফিকেশন চালু করতে অনুমতি দাও",notifDenied:"নোটিফিকেশন বন্ধ আছে — ফোনের সেটিংস থেকে অনুমতি দাও",menuAccount:"অ্যাকাউন্ট",menuBudget:"বাজেট ও ক্যাটাগরি",menuNotif:"নোটিফিকেশন",menuPrivacy:"ডেটা ও প্রাইভেসি",menuAbout:"অ্যাবাউট",menuTitle:"মেনু",photoChange:"প্রোফাইল ছবি বদলাও",photoSaved:"প্রোফাইল ছবি সেভ হয়েছে ✓",photoTooBig:"ছবিটা অনেক বড় — ছোট ছবি বেছে নাও",photoSaveFail:"ছবিটা সেভ হয়নি — আবার চেষ্টা করো",photoBadFile:"এই ফাইলটা ছবি না — JPG বা PNG ছবি বেছে নাও",notifSecond:"দ্বিতীয় রিমাইন্ডার",notifSecondDesc:"প্রথম রিমাইন্ডারের পরেও কিছু না যোগ করলে আবার মনে করিয়ে দেবে।",notifSecondTime:"দ্বিতীয় রিমাইন্ডারের সময়",notifTest:"টেস্ট নোটিফিকেশন",notifTestBtn:"পরীক্ষা করো",notifTestSent:"টেস্ট নোটিফিকেশন পাঠানো হয়েছে ✓",notifMissed:"তুমি আজকের টাকাটা অ্যাড করো নাই, দ্রুত করে নাও।",notifPermNote:"অনুমতি না দিলে ব্রাউজারের সেটিংস থেকে Notifications allow করো।",verTitle:"ভার্সন ও আপডেট",verNote:"অটো-সেভ চালু — তোমার হিসাব নিজে নিজে তোমার অ্যাকাউন্টে সেভ হয়।",verCheck:"আপডেট চেক করো",verUpToDate:"তুমি সর্বশেষ ভার্সনে আছো ✓",updateAvail:"নতুন ভার্সন এসেছে",updateNow:"আপডেট করো",notifAsking:"অনুমতি চাওয়া হচ্ছে…",notifNoPrompt:"অনুমতি চাওয়া যাচ্ছে না — ব্রাউজারের সাইট সেটিংস থেকে Notifications allow করো",linkPassTitle:"পাসওয়ার্ড লগইন যোগ করো",linkPassDesc:"এই অ্যাকাউন্টে পাসওয়ার্ড যোগ করো — Gmail-এ সমস্যা হলেও ঢুকতে পারবে।",linkPassBtn:"পাসওয়ার্ড লগইন যোগ করো",linkPassDone:"পাসওয়ার্ড লগইন যোগ হয়েছে ✓ — এখন ইমেইল+পাসওয়ার্ড দিয়েও ঢুকতে পারবে",authErrRecentLogin:"অনেকদিন আগে লগইন করেছো — আবার Google দিয়ে লগইন করে তারপর চেষ্টা করো",linkPassExists:"এই অ্যাকাউন্টে পাসওয়ার্ড লগইন আগেই যোগ করা আছে ✓",myDataTitle:"আমার ডেটা ডাউনলোড করো",myDataDesc:"তোমার সব হিসাব একটা ফাইলে নামিয়ে রাখো — ফোন বা অ্যাকাউন্টে সমস্যা হলেও হিসাব থাকবে।",myDataBtn:"ডাউনলোড করো",myDataDone:"ডেটা ডাউনলোড হয়েছে ✓",menuAnalytics:"Analytics",anTitle:"Analytics · ব্যবহারের হিসাব",anDesc:"শুধু সংখ্যা — কে ব্যবহার করছে বা কত খরচ, তা এখানে আসে না।",anLoading:"লোড হচ্ছে…",anRefresh:"আবার দেখো",anOwnerOnly:"শুধু অ্যাপের মালিক এটা দেখতে পারে।",anNoRules:"Analytics-এর নিয়ম এখনো চালু হয়নি — Firestore Rules আপডেট করতে হবে (ANALYTICS_RULES.md দেখো)।",anLoadFail:"Analytics লোড হয়নি — পরে আবার চেষ্টা করো।",anEmpty:"এখনো কোনো হিসাব আসেনি — অ্যাপটা ব্যবহার হলেই এখানে সংখ্যা আসবে।",anTotalOpens:"মোট খোলা হয়েছে",anTotalExp:"মোট খরচ যোগ হয়েছে",anLast7:"শেষ ৭ দিন",anLegOpens:"খোলা",anLegExp:"খরচ",anUpdatedAt:"আপডেট:",menuCustomize:"কাস্টমাইজ",menuRating:"অ্যাপটি রেট করো",custBtn:"কাস্টমাইজ করো",bgTitle:"ব্যাকগ্রাউন্ড · Background",bgDesc:"নিজের ছবি বা গ্রেডিয়েন্ট ব্যাকগ্রাউন্ডে বসাও।",bgPick:"নিজের ছবি বেছে নাও",bgGradTitle:"অথবা গ্রেডিয়েন্ট বেছে নাও",bgRemove:"ব্যাকগ্রাউন্ড সরিয়ে দাও",bgSaved:"ব্যাকগ্রাউন্ড বসানো হয়েছে ✓",bgRemoved:"ব্যাকগ্রাউন্ড সরিয়ে দেওয়া হয়েছে",bgPhotoTooBig:"ছবিটা অনেক বড় — ৫ MB-এর ছোট ছবি বেছে নাও",bgPhotoBadFile:"এই ফাইলটা ছবি না — JPG বা PNG ছবি বেছে নাও",remSoundTitle:"রিমাইন্ডার সাউন্ড · Reminder sound",remSoundCustom:"নিজের সাউন্ড",remSoundCustomDesc:"ফোন থেকে যেকোনো অডিও বেছে নাও — রিমাইন্ডারে ওই সাউন্ডই বাজবে।",remSoundPick:"বেছে নাও",remSoundRemove:"সরাও",remSoundNote:"অ্যাপ খোলা থাকলে সাউন্ড বাজে — লক থাকলে ফোনের নিজের সাউন্ড।",remSoundSaved:"সাউন্ড বেছে নেওয়া হয়েছে ✓",remSoundCustomSaved:"নিজের সাউন্ড সেভ হয়েছে ✓",remSoundTooBig:"অডিও ফাইলটা অনেক বড় — ৫ MB-এর ছোট ফাইল বেছে নাও",remSoundBadFile:"এই ফাইলটা অডিও না — MP3 বা অন্য অডিও ফাইল বেছে নাও",notifPushNote:"ফোন অন থাকলে অ্যাপ বন্ধ থাকলেও রাত ৯টায় পুশ আসবে — সেটআপ হলে।",rateTitle:"অ্যাপটা কেমন লাগছে?",rateDesc:"১–৫ স্টার দাও — তোমার মতামত অ্যাপটাকে আরও ভালো করতে সাহায্য করবে।",rateComment:"মন্তব্য (ঐচ্ছিক)",rateSubmit:"রেটিং পাঠাও",rateThanks:"ধন্যবাদ! ⭐ তোমার রেটিং পৌঁছেছে।",rateThanksSub:"৩০ দিন পর আবার রেট করতে পারবে।",rateNeedStars:"আগে কয়টা স্টার দেবে, সেটা বেছে নাও",rateSent:"রেটিং পাঠানো হয়েছে ✓",rateFail:"রেটিং পাঠানো যায়নি — আবার চেষ্টা করো",rateNeedLogin:"রেট করতে আগে লগইন করো — রেটিং তোমার অ্যাকাউন্টে সেভ হবে।",rateLoginHint:"লগইন করলে তোমার রেটিং তোমার অ্যাকাউন্টে সেভ হবে।",anRatingTitle:"অ্যাপ রেটিং",anRatingAvg:"গড় রেটিং",anRatingCount:"মোট রেটিং",anRatingNone:"এখনো কেউ রেট করেনি।",anRatingFail:"রেটিং লোড হয়নি।",notifSmart:"শুধু তখনই আসবে যখন আজকের কোনো হিসাব যোগ করা হয়নি।",themeTitle:"থিম · Theme",themeDesc:"অটো — ফোনের সেটিং অনুযায়ী, বা নিজে বেছে নাও।",themeAuto:"অটো",themeLight:"হালকা",themeDark:"গাঢ়",payMethod:"পেমেন্ট মাধ্যম",payMethodNone:"বাছাই করো",payCash:"নগদ টাকা",payBkash:"বিকাশ",payNagad:"নগদ",payBank:"ব্যাংক",payCard:"কার্ড",payOther:"অন্যান্য",typeLabel:"ধরন",typeAll:"সবগুলো",chartTitle7:"শেষ ৭ দিনের খরচ",chartTitle30:"শেষ ৩০ দিনের খরচ",chartRange7:"৭ দিন",chartRange30:"৩০ দিন",ieTitle:"আয় বনাম খরচ",ieNet:"সঞ্চয়",repExport:"CSV ডাউনলোড করো",},
- en:{tagline:"Your everyday expense tracker",remTitle:"Did you track today?",remBtn:"Add now",monthLeft:"Left this month",budget:"Monthly budget",spent:"Spent this month",income:"Income this month",today:"Spent today",dailyLimit:"Daily limit",week:"Spent this week",addTitle:"Add expense / income",editTitle:"Edit entry",expense:"Expense",incomeWord:"Income",amount:"Amount (৳)",date:"Date",category:"Category",note:"Note (optional)",save:"Add",saveEdit:"Save changes",cancel:"Cancel",recent:"Recent entries",chartTitle:"Last 7 days spending",catTitle:"This month by category",budgetSet:"Monthly budget",budgetLabel:"Budget (৳) — daily limit is calculated automatically",budgetSave:"Save budget",catSet:"Categories",catAdd:"Add category",soundTitle:"Alert sound",soundText:"The same two-tone chime plays when a limit is crossed.",soundTest:"Test sound",backupTitle:"Backup — download / restore",backupText:"Signed in, entries sync to the cloud — keep a backup.",restore:"Restore from a backup file (JSON)",installTitle:"Install on your phone",st1:"Open this page in Chrome on your phone",st2:"Tap Chrome's ⋮ menu",st3:"Choose “Add to Home screen / Install app”",st4:"The Khoroch Kori icon appears on your home screen.",installNote:"A web app — it installs straight from your browser.",installBtn:"Install App · অ্যাপ ডাউনলোড করো",installDone:"Installed ✓ — open it from your home-screen icon.",installHow1:"Android Chrome: ⋮ menu > “Add to Home screen / Install app”",installHow2:"iPhone Safari: Share button > “Add to Home Screen”",tabHome:"Home",tabChart:"Chart",tabCal:"Calendar",tabSet:"Settings",empty:"No entries yet. Add your first expense above.",emptyDay:"No entries on this day.",overDaily:"Today's spending crossed the daily limit!",overWeek:"This week's spending crossed the weekly limit!",overMonth:"This month's spending crossed the monthly budget!",needAmount:"Enter an amount first",added:"Added ✓",updated:"Updated ✓",deleted:"Deleted",budgetSaved:"Budget saved ✓",restored:"Backup restored ✓",restoreFail:"Could not read that file",ofBudget:"of budget",spentWord:"spent",remTextA:"Spent so far today:",remTextB:"Add anything that's left.",limitLine:"Red bar = over the daily limit. Daily limit:",cbTitle:"Custom Budget · কাস্টম বাজেট",cbAmount:"Budget amount (৳)",cbMode:"Period",cbModeMonth:"Rest of this month",cbModeDays:"A number of days",cbModeRange:"From date to date",cbDays:"For how many days?",cbStart:"Start date",cbEnd:"End date",cbSave:"Save custom budget",cbClear:"Clear",cbSaved:"Custom budget saved ✓",cbCleared:"Custom budget cleared",cbNeedAmount:"Enter the budget amount first",cbDaysLeft:"days left",cbMoneyLeft:"money left",cbPerDay:"you can spend per day",cbSpentSoFar:"spent in this period",cbNoBudget:"No custom budget set yet — enter an amount and period above and it saves automatically.",rwTitle:"How long will it last? · টাকা কয়দিন চলবে?",rwMoney:"Money in hand now (৳)",rwDaily:"Average spend per day (৳)",rwTarget:"Last until which date? (optional)",rwHint:"Daily spend is auto-filled from your last 7 days — you can change it.",rwDays:"This money will last {n} days",rwRunsOut:"Money runs out:",rwToLast:"To last until that date you can spend {amt} per day",rwNeed:"Enter the money and daily spend first",loginSub:"Your everyday expense tracker — keep it saved in your own account",googleBtn:"Continue with Google",guestBtn:"Continue as guest · Guest হিসেবে চালাও",loginShort:"Log in",loginModalTitle:"Log in · লগইন",loginModalNote:"Sign in to save your entries to your account and get them on any phone.",closeBtn:"Close · বন্ধ করো",fbPending:"Google sign-in isn't set up yet — continue as Guest for now.",accountTitle:"Account · অ্যাকাউন্ট",accountOut:"Guest mode — entries stay only on this phone.",logoutBtn:"Log out · লগআউট",guestMode:"Guest",welcomeBack:"Welcome back ✓",cbGoText:"Set a budget your way — how much money, for how many days — and see how much you can spend per day.",cbGoBtn:"Set custom budget →",authLoginTab:"Log in",authRegTab:"Register",authEmail:"Email",authPass:"Password",authName:"Name",authPass2:"Confirm password",authForgot:"Forgot password?",authForgotTitle:"Reset your password",authResetSend:"Send reset link",authBackLogin:"← Back to login",authLoginBtn:"Log in",authRegBtn:"Create account",authOr:"— or —",authUnifiedTitle:"Log in or sign up",authUnifiedSub:"One screen — sign in with Google, or with your email.",authContinue:"Continue",authChangeEmail:"Use a different email",authGoogleOnly:"This email is signed up with Google — use “Continue with Google” above to sign in.",authSetup:"Sign-in needs Firebase setup, which is not done yet. Once set up, you can log in here with email or Google.",authGuestBtn:"Continue as guest",authLoading:"Please wait…",authNeedEmail:"Enter a valid email",authNeedPass:"Password must be at least 6 characters",authNeedName:"Enter your name",authPassMismatch:"Passwords do not match",authResetSent:"Reset link sent ✓ — check your email",authErrInvalidEmail:"That email address is not valid",authErrUserNotFound:"No account with this email",authErrWrongPass:"Wrong password",authErrInvalidCred:"Wrong email or password",authErrEmailInUse:"An account with this email already exists — please log in",authErrWeakPass:"Password is too weak — use at least 6 characters",authErrTooMany:"Too many failed attempts — try again later",authErrNetwork:"No internet connection — try again",authErrPopup:"Google sign-in was closed — try again",authErrUnknown:"Something went wrong — try again",authErrNotAllowed:"This sign-in method is not enabled",profEditTitle:"Edit profile",profName:"Name",profSave:"Save profile",profSaved:"Profile saved ✓",passTitle:"Change password",curPass:"Current password",newPass:"New password",passChange:"Change password",passChanged:"Password changed ✓",passGoogleOnly:"Google accounts can't change their password here.",logoutOther:"After logout the login screen appears — you can sign in with another account.",tabHist:"History",tabRep:"Reports",histTitle:"Expense History · হিসাবের ইতিহাস",histSearch:"Search — note or category",histAll:"All categories",histFrom:"From date",histTo:"To date",histClear:"Clear filters",histCount:"{n} entries found",histEmpty:"Nothing matches this search.",delTitle:"Delete this entry?",delMsg:"Once deleted, this entry can't be recovered.",delYes:"Yes, delete",repTitle:"Reports · রিপোর্ট",repMonth:"Monthly report",repMonthPick:"Pick a month",repYear:"Yearly report",repYearPick:"Pick a year",repYearChart:"Last 12 months spending",repCompare:"Month comparison (last 6 months)",repRange:"Custom date range",repRangeBtn:"Show report",repSpent:"Spent",repIncome:"Income",repCount:"Entries",repDailyAvg:"Average per day",repTopCat:"Top category",repVsPrev:"vs previous month",repNoData:"No entries in this period.",yearLabel:"This year",totalLabel:"Total recorded",saving:"Saving…",savedCloud:"Saved to your account ✓",logoutWarnTitle:"No internet",logoutWarnMsg:"Logging out now may lose entries that haven't synced yet. Try again when you're online, or log out anyway.",logoutWarnYes:"Log out anyway",pwShow:"Show password",pwHide:"Hide password",syncOk:"Synced to cloud ✓",syncFail:"Sync failed — will retry",syncing:"Syncing…",syncGuest:"Guest — this phone only",syncOff:"Cloud off",saveFail:"Couldn't save! Try again",savePhoneOnly:"Phone only",saveGuestNote:"Guest — records stay only on this phone. Log in to back them up to the cloud.",lastSaved:"Saved",setPrefs:"Preferences",setLang:"Language",setBudgetCats:"Budget & categories",setData:"Data & privacy",setAbout:"About",autoSaveTitle:"Auto-save",autoSaveOn:"On — your records save to your account (cloud) automatically. As Guest, records stay only on this phone.",appVersion:"Version v3.9.2",aboutText:"Your everyday expense tracker — safely saved in your own account.",expBackupTitle:"Backup",expBackupBtn:"⬇ Download backup",autoSaveNote:"Auto-save is on — your records save to your account automatically.",installTip:"Chrome menu ⋮ > “Add to Home screen”",notifTitle:"Notifications",notifDaily:"Daily reminder",notifDesc:"Reminds you once if you haven't tracked today.",notifTime:"Time",notifNote:"Notifications can't arrive if the phone is off.",notifOn:"On",notifOff:"Off",notifNeedPerm:"Allow notifications to turn this on",notifDenied:"Notifications are blocked — allow them in your phone settings",menuAccount:"Account",menuBudget:"Budget & categories",menuNotif:"Notifications",menuPrivacy:"Data & privacy",menuAbout:"About",menuTitle:"Menu",photoChange:"Change profile picture",photoSaved:"Profile picture saved ✓",photoTooBig:"That photo is too large — pick a smaller one",photoSaveFail:"Couldn't save the photo — try again",photoBadFile:"That file isn't a photo — pick a JPG or PNG image",notifSecond:"Second reminder",notifSecondDesc:"Reminds again if you still haven't added anything.",notifSecondTime:"Second reminder time",notifTest:"Test notification",notifTestBtn:"Test now",notifTestSent:"Test notification sent ✓",notifMissed:"You haven't added today's money yet — add it now.",notifPermNote:"If it doesn't ask, allow Notifications in the browser's site settings.",verTitle:"Version & update",verNote:"Auto-save is on — your records save to your account automatically.",verCheck:"Check for update",verUpToDate:"You're on the latest version ✓",updateAvail:"New version available",updateNow:"Update now",notifAsking:"Asking for permission…",notifNoPrompt:"Couldn't ask for permission — allow Notifications in the browser's site settings",linkPassTitle:"Add password login",linkPassDesc:"Add a password here — sign in even if Gmail has a problem.",linkPassBtn:"Add password login",linkPassDone:"Password login added ✓ — you can now sign in with email and password too",authErrRecentLogin:"You signed in a while ago — sign in with Google again, then try",linkPassExists:"Password login is already added to this account ✓",myDataTitle:"Download my data",myDataDesc:"Download all your records into one file — if your phone or account ever has a problem, your records stay safe.",myDataBtn:"Download",myDataDone:"Your data was downloaded ✓",menuAnalytics:"Analytics",anTitle:"Analytics · Usage stats",anDesc:"Counts only — never who uses it or what they spend.",anLoading:"Loading…",anRefresh:"Refresh",anOwnerOnly:"Only the app owner can see this.",anNoRules:"Analytics rules aren't published yet — update the Firestore Rules (see ANALYTICS_RULES.md).",anLoadFail:"Couldn't load analytics — try again later.",anEmpty:"No stats yet — numbers will appear here once the app is used.",anTotalOpens:"Total opens",anTotalExp:"Total expenses added",anLast7:"Last 7 days",anLegOpens:"Opens",anLegExp:"Expenses",anUpdatedAt:"Updated:",menuCustomize:"Customize",menuRating:"Rate the app",custBtn:"Customize",bgTitle:"Background",bgDesc:"Set your own photo or a gradient as background.",bgPick:"Pick your own photo",bgGradTitle:"Or pick a gradient",bgRemove:"Remove background",bgSaved:"Background set ✓",bgRemoved:"Background removed",bgPhotoTooBig:"That photo is too large — pick one under 5 MB",bgPhotoBadFile:"That file isn't a photo — pick a JPG or PNG image",remSoundTitle:"Reminder sound",remSoundCustom:"Your own sound",remSoundCustomDesc:"Pick any audio from your phone — it plays for reminders.",remSoundPick:"Pick",remSoundRemove:"Remove",remSoundNote:"Sound plays only when the app is open.",remSoundSaved:"Sound selected ✓",remSoundCustomSaved:"Your sound is saved ✓",remSoundTooBig:"That audio file is too large — pick one under 5 MB",remSoundBadFile:"That file isn't audio — pick an MP3 or other audio file",notifPushNote:"With push set up, a 9 PM reminder arrives even when the app is closed.",rateTitle:"How do you like the app?",rateDesc:"Give 1–5 stars — your feedback helps make the app better.",rateComment:"Comment (optional)",rateSubmit:"Send rating",rateThanks:"Thank you! ⭐ Your rating was received.",rateThanksSub:"You can rate again after 30 days.",rateNeedStars:"Pick how many stars first",rateSent:"Rating sent ✓",rateFail:"Couldn't send the rating — try again",rateNeedLogin:"Sign in first to rate — your rating is saved to your account.",rateLoginHint:"Sign in and your rating will be saved to your account.",anRatingTitle:"App rating",anRatingAvg:"Average rating",anRatingCount:"Total ratings",anRatingNone:"No ratings yet.",anRatingFail:"Couldn't load ratings.",notifSmart:"Only when you haven't added anything today.",themeTitle:"Theme",themeDesc:"Auto — follows your phone, or pick one yourself.",themeAuto:"Auto",themeLight:"Light",themeDark:"Dark",payMethod:"Payment method",payMethodNone:"Choose",payCash:"Cash",payBkash:"bKash",payNagad:"Nagad",payBank:"Bank",payCard:"Card",payOther:"Other",typeLabel:"Type",typeAll:"All",chartTitle7:"Last 7 days spending",chartTitle30:"Last 30 days spending",chartRange7:"7 days",chartRange30:"30 days",ieTitle:"Income vs expense",ieNet:"Saved",repExport:"Download CSV",}
+ bn:{tagline:"প্রতিদিনের খরচের হিসাব",remTitle:"আজকের হিসাব করেছো?",remBtn:"যোগ করো",monthLeft:"এই মাসে বাকি আছে",budget:"মাসের বাজেট",spent:"এই মাসে খরচ",income:"এই মাসে আয়",today:"আজকের খরচ",dailyLimit:"দৈনিক লিমিট",week:"এই সপ্তাহে খরচ",addTitle:"খরচ / আয় যোগ করো",editTitle:"হিসাব এডিট করো",expense:"খরচ",incomeWord:"আয়",amount:"টাকার পরিমাণ (৳)",date:"তারিখ",category:"ক্যাটাগরি",note:"নোট (ঐচ্ছিক)",save:"যোগ করো",saveEdit:"সেভ করো",cancel:"বাতিল",recent:"সাম্প্রতিক হিসাব",chartTitle:"শেষ ৭ দিনের খরচ",catTitle:"ক্যাটাগরি অনুযায়ী এই মাস",budgetSet:"মাসের বাজেট",budgetLabel:"বাজেট (৳) — দৈনিক লিমিট অটো হিসাব হবে",budgetSave:"বাজেট সেভ করো",catSet:"ক্যাটাগরি",catAdd:"ক্যাটাগরি যোগ করো",soundTitle:"অ্যালার্ট সাউন্ড",soundText:"লিমিট পার হলে একই দুই-টোন চাইম বাজবে।",soundTest:"সাউন্ড টেস্ট করো",backupTitle:"ব্যাকআপ — ডাউনলোড / রিস্টোর",backupText:"লগইনে থাকলে হিসাব ক্লাউডে সেভ থাকে — ব্যাকআপ রাখলে পরে ফেরত পাবে।",restore:"ব্যাকআপ ফাইল থেকে রিস্টোর (JSON)",installTitle:"ফোনে ইনস্টল করো",st1:"এই পেজটা ফোনের Chrome ব্রাউজারে খোলো",st2:"Chrome-এর ⋮ মেনুতে চাপ দাও",st3:"“Add to Home screen / Install app” বেছে নাও",st4:"হোম স্ক্রিনে Khoroch Kori-এর আইকন আসবে।",installNote:"ওয়েব অ্যাপ — ব্রাউজার থেকেই ইনস্টল হয়।",installBtn:"অ্যাপ ডাউনলোড করো · Install App",installDone:"ইনস্টল করা আছে ✓ — হোম স্ক্রিনের আইকন থেকে খুলো।",installHow1:"Android Chrome: ⋮ মেনু > “Add to Home screen / Install app” চাপ দাও",installHow2:"iPhone Safari: Share বোতাম > “Add to Home Screen” চাপ দাও",tabHome:"হোম",tabChart:"চার্ট",tabCal:"ক্যালেন্ডার",tabSet:"সেটিংস",empty:"এখনো কোনো হিসাব নেই। উপরে প্রথম খরচটা যোগ করো।",emptyDay:"এই দিনে কোনো হিসাব নেই।",overDaily:"আজকের খরচ দৈনিক লিমিট পার হয়ে গেছে!",overWeek:"এই সপ্তাহের খরচ সাপ্তাহিক লিমিট পার হয়ে গেছে!",overMonth:"এই মাসের খরচ মাসের বাজেট পার হয়ে গেছে!",needAmount:"আগে টাকার পরিমাণ লেখো",added:"যোগ হয়েছে ✓",updated:"আপডেট হয়েছে ✓",deleted:"মুছে ফেলা হয়েছে",budgetSaved:"বাজেট সেভ হয়েছে ✓",restored:"ব্যাকআপ রিস্টোর হয়েছে ✓",restoreFail:"ফাইলটা পড়া যায়নি",ofBudget:"বাজেটের",spentWord:"খরচ হয়েছে",remTextA:"আজ এখন পর্যন্ত খরচ:",remTextB:"কিছু বাকি থাকলে এখনই যোগ করে নাও।",limitLine:"লাল বার = দৈনিক লিমিটের বেশি খরচ। দৈনিক লিমিট:",cbTitle:"কাস্টম বাজেট · Custom Budget",cbAmount:"বাজেটের টাকা (৳)",cbMode:"সময়কাল · Period",cbModeMonth:"মাসের বাকি দিনগুলো",cbModeDays:"নির্দিষ্ট দিনের সংখ্যা",cbModeRange:"তারিখ থেকে তারিখ",cbDays:"কত দিনের জন্য?",cbStart:"শুরুর তারিখ",cbEnd:"শেষ তারিখ",cbSave:"কাস্টম বাজেট সেভ করো",cbClear:"মুছে ফেলো",cbSaved:"কাস্টম বাজেট সেভ হয়েছে ✓",cbCleared:"কাস্টম বাজেট মুছে ফেলা হয়েছে",cbNeedAmount:"আগে বাজেটের টাকা লেখো",cbDaysLeft:"দিন বাকি",cbMoneyLeft:"টাকা বাকি",cbPerDay:"দিনে খরচ করতে পারবে",cbSpentSoFar:"এই সময়ে খরচ হয়েছে",cbNoBudget:"এখনো কাস্টম বাজেট সেট করা হয়নি — উপরে টাকা আর সময়কাল বসালেই অটো সেভ হবে।",rwTitle:"টাকা কয়দিন চলবে? · How long will it last?",rwMoney:"হাতে এখন কত টাকা আছে? (৳)",rwDaily:"দিনে গড়ে কত খরচ করো? (৳)",rwTarget:"কোন তারিখ পর্যন্ত চালাতে চাও? (ঐচ্ছিক)",rwHint:"দৈনিক খরচ শেষ ৭ দিনের হিসাব থেকে অটো বসে — চাইলে বদলে নিতে পারো।",rwDays:"এই টাকায় {n} দিন চলবে",rwRunsOut:"টাকা শেষ হবে:",rwToLast:"এই তারিখ পর্যন্ত চালাতে দিনে {amt} করে খরচ করতে পারবে",rwNeed:"টাকার পরিমাণ আর দৈনিক খরচ লেখো",googleBtn:"Continue with Google",guestBtn:"Guest হিসেবে চালাও · Continue as guest",loginShort:"লগইন",loginModalTitle:"লগইন · Login",loginModalNote:"লগইন করলে তোমার হিসাব তোমার অ্যাকাউন্টে সেভ থাকবে, অন্য ফোনেও পাবে।",closeBtn:"বন্ধ করো · Close",fbPending:"Google লগইন এখনো সেটআপ হয়নি — আপাতত Guest হিসেবে চালাও।",accountTitle:"অ্যাকাউন্ট · Account",accountOut:"Guest হিসেবে চালাচ্ছো — হিসাব শুধু এই ফোনেই থাকবে।",logoutBtn:"লগআউট · Log out",guestMode:"Guest",welcomeBack:"স্বাগতম ✓",cbGoText:"নিজের মতো করে বাজেট বসাও — কত টাকা, কয়দিনের জন্য — আর দেখো দিনে কত খরচ করতে পারবে।",cbGoBtn:"কাস্টম বাজেট সেট করো →",authEmail:"ইমেইল",authPass:"পাসওয়ার্ড",authName:"নাম",authPass2:"পাসওয়ার্ড আবার লেখো",authSetup:"লগইন চালু করতে Firebase সেটআপ লাগবে — সেটআপ এখনো হয়নি। সেটআপ হলে এই স্ক্রিন থেকেই ইমেইল বা Google দিয়ে লগইন করতে পারবে।",authGuestBtn:"Guest হিসেবে চালাও",authNeedEmail:"সঠিক ইমেইল লেখো",authNeedPass:"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে",authNeedName:"নাম লেখো",authPassMismatch:"দুই পাসওয়ার্ড মিলছে না",authErrInvalidEmail:"ইমেইল ঠিকানা সঠিক নয়",authErrUserNotFound:"এই ইমেইলে কোনো অ্যাকাউন্ট নেই",authErrWrongPass:"পাসওয়ার্ড ভুল হয়েছে",authErrInvalidCred:"ইমেইল বা পাসওয়ার্ড ভুল হয়েছে",authErrEmailInUse:"এই ইমেইলে আগেই অ্যাকাউন্ট আছে — লগইন করো",authErrWeakPass:"পাসওয়ার্ড খুব দুর্বল — কমপক্ষে ৬ অক্ষর দাও",authErrTooMany:"অনেকবার ভুল চেষ্টা হয়েছে — একটু পরে আবার চেষ্টা করো",authErrNetwork:"ইন্টারনেট সংযোগ নেই — আবার চেষ্টা করো",authErrPopup:"Google লগইন বন্ধ হয়ে গেছে — আবার চেষ্টা করো",authErrUnknown:"কিছু একটা ভুল হয়েছে — আবার চেষ্টা করো",authErrNotAllowed:"এই লগইন পদ্ধতি চালু নয়",profEditTitle:"প্রোফাইল এডিট করো",profName:"নাম",profSave:"প্রোফাইল সেভ করো",profSaved:"প্রোফাইল সেভ হয়েছে ✓",passTitle:"পাসওয়ার্ড বদলাও",curPass:"বর্তমান পাসওয়ার্ড",newPass:"নতুন পাসওয়ার্ড",passChange:"পাসওয়ার্ড বদলাও",passChanged:"পাসওয়ার্ড বদলে গেছে ✓",passGoogleOnly:"Google অ্যাকাউন্টের পাসওয়ার্ড এখানে বদলানো যায় না।",logoutOther:"লগআউট করলে আবার লগইন স্ক্রিন আসবে — অন্য অ্যাকাউন্ট দিয়ে ঢুকতে পারবে।",tabHist:"ইতিহাস",tabRep:"রিপোর্ট",histTitle:"হিসাবের ইতিহাস · Expense History",histSearch:"খুঁজুন — নোট বা ক্যাটাগরি লেখো",histAll:"সব ক্যাটাগরি",histFrom:"শুরুর তারিখ",histTo:"শেষ তারিখ",histClear:"ফিল্টার মুছো",histCount:"{n} টা হিসাব পাওয়া গেছে",histEmpty:"এই খোঁজে কিছু পাওয়া যায়নি।",delTitle:"মুছে ফেলবে?",delMsg:"এই হিসাবটা মুছে ফেললে আর ফেরত পাবে না।",delYes:"হ্যাঁ, মুছে ফেলো",repTitle:"রিপোর্ট · Reports",repMonth:"মাসের রিপোর্ট",repMonthPick:"মাস বাছাই করো",repYear:"বছরের রিপোর্ট",repYearPick:"বছর বাছাই করো",repYearChart:"গত ১২ মাসের খরচ",repCompare:"মাসের তুলনা (শেষ ৬ মাস)",repRange:"নিজের তারিখ বাছাই করো",repRangeBtn:"রিপোর্ট দেখাও",repSpent:"খরচ",repIncome:"আয়",repCount:"হিসাবের সংখ্যা",repDailyAvg:"দিনে গড় খরচ",repTopCat:"সবচেয়ে বেশি খরচ",repVsPrev:"আগের মাসের তুলনায়",repNoData:"এই সময়ে কোনো হিসাব নেই।",yearLabel:"এই বছর",totalLabel:"মোট হিসাব",saving:"সেভ হচ্ছে…",savedCloud:"অ্যাকাউন্টে সেভ হয়েছে ✓",logoutWarnTitle:"ইন্টারনেট নেই",logoutWarnMsg:"এখন লগআউট করলে এই ফোনে সেভ না হওয়া নতুন হিসাব হারিয়ে যেতে পারে। ইন্টারনেট এলে আবার চেষ্টা করো, নয়তো তবুও লগআউট করো।",logoutWarnYes:"তবুও লগআউট করো",pwShow:"পাসওয়ার্ড দেখাও",pwHide:"পাসওয়ার্ড লুকাও",syncOk:"ক্লাউডে সেভ হয়েছে ✓",syncFail:"সিঙ্ক হয়নি — আবার চেষ্টা হবে",syncing:"সিঙ্ক হচ্ছে…",syncGuest:"Guest — শুধু এই ফোনে",syncOff:"ক্লাউড বন্ধ আছে",saveFail:"সেভ হয়নি! আবার চেষ্টা করো",savePhoneOnly:"শুধু এই ফোনে",saveGuestNote:"Guest — হিসাব শুধু এই ফোনেই থাকবে। লগইন করলে ক্লাউডে ব্যাকআপ হবে।",lastSaved:"সেভ হয়েছে",setPrefs:"পছন্দ · Preferences",setLang:"ভাষা · Language",setBudgetCats:"বাজেট ও ক্যাটাগরি · Budget & categories",setData:"ডেটা ও গোপনীয়তা · Data & privacy",setAbout:"অ্যাপ সম্পর্কে · About",autoSaveTitle:"অটো-সেভ · Auto-save",autoSaveOn:"চালু আছে — তোমার হিসাব নিজে নিজে তোমার অ্যাকাউন্টে (ক্লাউডে) সেভ হয়। Guest হিসেবে চালালে হিসাব শুধু এই ফোনেই থাকে।",appVersion:"ভার্সন v3.9.3",aboutText:"প্রতিদিনের খরচের হিসাব — নিজের অ্যাকাউন্টে নিরাপদে সেভ থাকে।",expBackupTitle:"ব্যাকআপ · Backup",expBackupBtn:"⬇ ব্যাকআপ ডাউনলোড করো",autoSaveNote:"অটো-সেভ চালু — তোমার হিসাব নিজে নিজে তোমার অ্যাকাউন্টে সেভ হয়।",installTip:"Chrome-এর ⋮ মেনু > “Add to Home screen” চাপ দাও",notifTitle:"নোটিফিকেশন · Notifications",notifDaily:"দৈনিক রিমাইন্ডার · Daily reminder",notifTime:"সময় · Time",notifOn:"চালু",notifOff:"বন্ধ",notifNeedPerm:"নোটিফিকেশন চালু করতে অনুমতি দাও",notifDenied:"নোটিফিকেশন বন্ধ আছে — ফোনের সেটিংস থেকে অনুমতি দাও",menuAccount:"অ্যাকাউন্ট",menuBudget:"বাজেট ও ক্যাটাগরি",menuNotif:"নোটিফিকেশন",menuPrivacy:"ডেটা ও প্রাইভেসি",menuAbout:"অ্যাবাউট",menuTitle:"মেনু",photoChange:"প্রোফাইল ছবি বদলাও",photoSaved:"প্রোফাইল ছবি সেভ হয়েছে ✓",photoTooBig:"ছবিটা অনেক বড় — ছোট ছবি বেছে নাও",photoSaveFail:"ছবিটা সেভ হয়নি — আবার চেষ্টা করো",photoBadFile:"এই ফাইলটা ছবি না — JPG বা PNG ছবি বেছে নাও",notifSecond:"দ্বিতীয় রিমাইন্ডার",notifSecondTime:"দ্বিতীয় রিমাইন্ডারের সময়",notifTest:"টেস্ট নোটিফিকেশন",notifTestBtn:"পরীক্ষা করো",notifTestSent:"টেস্ট নোটিফিকেশন পাঠানো হয়েছে ✓",notifMissed:"তুমি আজকের টাকাটা অ্যাড করো নাই, দ্রুত করে নাও।",verTitle:"ভার্সন ও আপডেট",verNote:"অটো-সেভ চালু — তোমার হিসাব নিজে নিজে তোমার অ্যাকাউন্টে সেভ হয়।",verCheck:"আপডেট চেক করো",verUpToDate:"তুমি সর্বশেষ ভার্সনে আছো ✓",updateAvail:"নতুন ভার্সন এসেছে",updateNow:"আপডেট করো",notifAsking:"অনুমতি চাওয়া হচ্ছে…",notifNoPrompt:"অনুমতি চাওয়া যাচ্ছে না — ব্রাউজারের সাইট সেটিংস থেকে Notifications allow করো",linkPassTitle:"পাসওয়ার্ড লগইন যোগ করো",linkPassDesc:"এই অ্যাকাউন্টে পাসওয়ার্ড যোগ করো — Gmail-এ সমস্যা হলেও ঢুকতে পারবে।",linkPassBtn:"পাসওয়ার্ড লগইন যোগ করো",linkPassDone:"পাসওয়ার্ড লগইন যোগ হয়েছে ✓ — এখন ইমেইল+পাসওয়ার্ড দিয়েও ঢুকতে পারবে",authErrRecentLogin:"অনেকদিন আগে লগইন করেছো — আবার Google দিয়ে লগইন করে তারপর চেষ্টা করো",linkPassExists:"এই অ্যাকাউন্টে পাসওয়ার্ড লগইন আগেই যোগ করা আছে ✓",myDataTitle:"আমার ডেটা ডাউনলোড করো",myDataDesc:"তোমার সব হিসাব একটা ফাইলে নামিয়ে রাখো — ফোন বা অ্যাকাউন্টে সমস্যা হলেও হিসাব থাকবে।",myDataBtn:"ডাউনলোড করো",myDataDone:"ডেটা ডাউনলোড হয়েছে ✓",menuAnalytics:"Analytics",anTitle:"Analytics · ব্যবহারের হিসাব",anDesc:"শুধু সংখ্যা — কে ব্যবহার করছে বা কত খরচ, তা এখানে আসে না।",anLoading:"লোড হচ্ছে…",anRefresh:"আবার দেখো",anOwnerOnly:"শুধু অ্যাপের মালিক এটা দেখতে পারে।",anNoRules:"Analytics-এর নিয়ম এখনো চালু হয়নি — Firestore Rules আপডেট করতে হবে (ANALYTICS_RULES.md দেখো)।",anLoadFail:"Analytics লোড হয়নি — পরে আবার চেষ্টা করো।",anEmpty:"এখনো কোনো হিসাব আসেনি — অ্যাপটা ব্যবহার হলেই এখানে সংখ্যা আসবে।",anTotalOpens:"মোট খোলা হয়েছে",anTotalExp:"মোট খরচ যোগ হয়েছে",anLast7:"শেষ ৭ দিন",anLegOpens:"খোলা",anLegExp:"খরচ",anUpdatedAt:"আপডেট:",menuCustomize:"কাস্টমাইজ",menuRating:"অ্যাপটি রেট করো",custBtn:"কাস্টমাইজ করো",bgTitle:"ব্যাকগ্রাউন্ড · Background",bgDesc:"নিজের ছবি বা গ্রেডিয়েন্ট ব্যাকগ্রাউন্ডে বসাও।",bgPick:"নিজের ছবি বেছে নাও",bgGradTitle:"অথবা গ্রেডিয়েন্ট বেছে নাও",bgRemove:"ব্যাকগ্রাউন্ড সরিয়ে দাও",bgSaved:"ব্যাকগ্রাউন্ড বসানো হয়েছে ✓",bgRemoved:"ব্যাকগ্রাউন্ড সরিয়ে দেওয়া হয়েছে",bgPhotoTooBig:"ছবিটা অনেক বড় — ৫ MB-এর ছোট ছবি বেছে নাও",bgPhotoBadFile:"এই ফাইলটা ছবি না — JPG বা PNG ছবি বেছে নাও",remSoundTitle:"রিমাইন্ডার সাউন্ড · Reminder sound",remSoundCustom:"নিজের সাউন্ড",remSoundPick:"বেছে নাও",remSoundRemove:"সরাও",remSoundSaved:"সাউন্ড বেছে নেওয়া হয়েছে ✓",remSoundCustomSaved:"নিজের সাউন্ড সেভ হয়েছে ✓",remSoundTooBig:"অডিও ফাইলটা অনেক বড় — ৫ MB-এর ছোট ফাইল বেছে নাও",remSoundBadFile:"এই ফাইলটা অডিও না — MP3 বা অন্য অডিও ফাইল বেছে নাও",rateTitle:"অ্যাপটা কেমন লাগছে?",rateDesc:"১–৫ স্টার দাও — তোমার মতামত অ্যাপটাকে আরও ভালো করতে সাহায্য করবে।",rateComment:"মন্তব্য (ঐচ্ছিক)",rateSubmit:"রেটিং পাঠাও",rateThanks:"ধন্যবাদ! ⭐ তোমার রেটিং পৌঁছেছে।",rateThanksSub:"৩০ দিন পর আবার রেট করতে পারবে।",rateNeedStars:"আগে কয়টা স্টার দেবে, সেটা বেছে নাও",rateSent:"রেটিং পাঠানো হয়েছে ✓",rateFail:"রেটিং পাঠানো যায়নি — আবার চেষ্টা করো",rateNeedLogin:"রেট করতে আগে লগইন করো — রেটিং তোমার অ্যাকাউন্টে সেভ হবে।",rateLoginHint:"লগইন করলে তোমার রেটিং তোমার অ্যাকাউন্টে সেভ হবে।",anRatingTitle:"অ্যাপ রেটিং",anRatingAvg:"গড় রেটিং",anRatingCount:"মোট রেটিং",anRatingNone:"এখনো কেউ রেট করেনি।",anRatingFail:"রেটিং লোড হয়নি।",themeTitle:"থিম · Theme",themeDesc:"অটো — ফোনের সেটিং অনুযায়ী, বা নিজে বেছে নাও।",themeAuto:"অটো",themeLight:"হালকা",themeDark:"গাঢ়",payMethod:"পেমেন্ট মাধ্যম",payMethodNone:"বাছাই করো",payCash:"নগদ টাকা",payBkash:"বিকাশ",payNagad:"নগদ",payBank:"ব্যাংক",payCard:"কার্ড",payOther:"অন্যান্য",typeLabel:"ধরন",typeAll:"সবগুলো",chartTitle7:"শেষ ৭ দিনের খরচ",chartTitle30:"শেষ ৩০ দিনের খরচ",chartRange7:"৭ দিন",chartRange30:"৩০ দিন",ieTitle:"আয় বনাম খরচ",ieNet:"সঞ্চয়",repExport:"CSV ডাউনলোড করো",customRemindTitle:"মনে করিয়ে দাও · Remind me at",customRemind10:"১০ মিনিট পর",customRemind30:"৩০ মিনিট পর",customRemind60:"১ ঘণ্টা পর",customRemindNext:"পরের রিমাইন্ডার: {day}, {time}",customRemindToday:"আজ",customRemindTomorrow:"আগামীকাল",customRemindFired:"রিমাইন্ডার এসেছে — আজকের হিসাবটা লিখে নাও।",anTimeTitle:"সময় · Time spent",anTimeToday:"আজ মোট সময়",anTimeAvg:"প্রতি খোলায় গড়",anTimeMin:"মিনিট",anTimeChart:"প্রতিদিনের মিনিট",anTimeUsers:"আজ কে কতক্ষণ",anTimeNone:"আজ এখনো কোনো সময় রেকর্ড হয়নি।",anTimeNeedRules:"প্রতি-ব্যবহারকারীর সময় দেখতে নতুন নিয়ম লাগবে — ANALYTICS_RULES.md দেখো।",},
+ en:{tagline:"Your everyday expense tracker",remTitle:"Did you track today?",remBtn:"Add now",monthLeft:"Left this month",budget:"Monthly budget",spent:"Spent this month",income:"Income this month",today:"Spent today",dailyLimit:"Daily limit",week:"Spent this week",addTitle:"Add expense / income",editTitle:"Edit entry",expense:"Expense",incomeWord:"Income",amount:"Amount (৳)",date:"Date",category:"Category",note:"Note (optional)",save:"Add",saveEdit:"Save changes",cancel:"Cancel",recent:"Recent entries",chartTitle:"Last 7 days spending",catTitle:"This month by category",budgetSet:"Monthly budget",budgetLabel:"Budget (৳) — daily limit is calculated automatically",budgetSave:"Save budget",catSet:"Categories",catAdd:"Add category",soundTitle:"Alert sound",soundText:"The same two-tone chime plays when a limit is crossed.",soundTest:"Test sound",backupTitle:"Backup — download / restore",backupText:"Signed in, entries sync to the cloud — keep a backup.",restore:"Restore from a backup file (JSON)",installTitle:"Install on your phone",st1:"Open this page in Chrome on your phone",st2:"Tap Chrome's ⋮ menu",st3:"Choose “Add to Home screen / Install app”",st4:"The Khoroch Kori icon appears on your home screen.",installNote:"A web app — it installs straight from your browser.",installBtn:"Install App · অ্যাপ ডাউনলোড করো",installDone:"Installed ✓ — open it from your home-screen icon.",installHow1:"Android Chrome: ⋮ menu > “Add to Home screen / Install app”",installHow2:"iPhone Safari: Share button > “Add to Home Screen”",tabHome:"Home",tabChart:"Chart",tabCal:"Calendar",tabSet:"Settings",empty:"No entries yet. Add your first expense above.",emptyDay:"No entries on this day.",overDaily:"Today's spending crossed the daily limit!",overWeek:"This week's spending crossed the weekly limit!",overMonth:"This month's spending crossed the monthly budget!",needAmount:"Enter an amount first",added:"Added ✓",updated:"Updated ✓",deleted:"Deleted",budgetSaved:"Budget saved ✓",restored:"Backup restored ✓",restoreFail:"Could not read that file",ofBudget:"of budget",spentWord:"spent",remTextA:"Spent so far today:",remTextB:"Add anything that's left.",limitLine:"Red bar = over the daily limit. Daily limit:",cbTitle:"Custom Budget · কাস্টম বাজেট",cbAmount:"Budget amount (৳)",cbMode:"Period",cbModeMonth:"Rest of this month",cbModeDays:"A number of days",cbModeRange:"From date to date",cbDays:"For how many days?",cbStart:"Start date",cbEnd:"End date",cbSave:"Save custom budget",cbClear:"Clear",cbSaved:"Custom budget saved ✓",cbCleared:"Custom budget cleared",cbNeedAmount:"Enter the budget amount first",cbDaysLeft:"days left",cbMoneyLeft:"money left",cbPerDay:"you can spend per day",cbSpentSoFar:"spent in this period",cbNoBudget:"No custom budget set yet — enter an amount and period above and it saves automatically.",rwTitle:"How long will it last? · টাকা কয়দিন চলবে?",rwMoney:"Money in hand now (৳)",rwDaily:"Average spend per day (৳)",rwTarget:"Last until which date? (optional)",rwHint:"Daily spend is auto-filled from your last 7 days — you can change it.",rwDays:"This money will last {n} days",rwRunsOut:"Money runs out:",rwToLast:"To last until that date you can spend {amt} per day",rwNeed:"Enter the money and daily spend first",googleBtn:"Continue with Google",guestBtn:"Continue as guest · Guest হিসেবে চালাও",loginShort:"Log in",loginModalTitle:"Log in · লগইন",loginModalNote:"Sign in to save your entries to your account and get them on any phone.",closeBtn:"Close · বন্ধ করো",fbPending:"Google sign-in isn't set up yet — continue as Guest for now.",accountTitle:"Account · অ্যাকাউন্ট",accountOut:"Guest mode — entries stay only on this phone.",logoutBtn:"Log out · লগআউট",guestMode:"Guest",welcomeBack:"Welcome back ✓",cbGoText:"Set a budget your way — how much money, for how many days — and see how much you can spend per day.",cbGoBtn:"Set custom budget →",authEmail:"Email",authPass:"Password",authName:"Name",authPass2:"Confirm password",authSetup:"Sign-in needs Firebase setup, which is not done yet. Once set up, you can log in here with email or Google.",authGuestBtn:"Continue as guest",authNeedEmail:"Enter a valid email",authNeedPass:"Password must be at least 6 characters",authNeedName:"Enter your name",authPassMismatch:"Passwords do not match",authErrInvalidEmail:"That email address is not valid",authErrUserNotFound:"No account with this email",authErrWrongPass:"Wrong password",authErrInvalidCred:"Wrong email or password",authErrEmailInUse:"An account with this email already exists — please log in",authErrWeakPass:"Password is too weak — use at least 6 characters",authErrTooMany:"Too many failed attempts — try again later",authErrNetwork:"No internet connection — try again",authErrPopup:"Google sign-in was closed — try again",authErrUnknown:"Something went wrong — try again",authErrNotAllowed:"This sign-in method is not enabled",profEditTitle:"Edit profile",profName:"Name",profSave:"Save profile",profSaved:"Profile saved ✓",passTitle:"Change password",curPass:"Current password",newPass:"New password",passChange:"Change password",passChanged:"Password changed ✓",passGoogleOnly:"Google accounts can't change their password here.",logoutOther:"After logout the login screen appears — you can sign in with another account.",tabHist:"History",tabRep:"Reports",histTitle:"Expense History · হিসাবের ইতিহাস",histSearch:"Search — note or category",histAll:"All categories",histFrom:"From date",histTo:"To date",histClear:"Clear filters",histCount:"{n} entries found",histEmpty:"Nothing matches this search.",delTitle:"Delete this entry?",delMsg:"Once deleted, this entry can't be recovered.",delYes:"Yes, delete",repTitle:"Reports · রিপোর্ট",repMonth:"Monthly report",repMonthPick:"Pick a month",repYear:"Yearly report",repYearPick:"Pick a year",repYearChart:"Last 12 months spending",repCompare:"Month comparison (last 6 months)",repRange:"Custom date range",repRangeBtn:"Show report",repSpent:"Spent",repIncome:"Income",repCount:"Entries",repDailyAvg:"Average per day",repTopCat:"Top category",repVsPrev:"vs previous month",repNoData:"No entries in this period.",yearLabel:"This year",totalLabel:"Total recorded",saving:"Saving…",savedCloud:"Saved to your account ✓",logoutWarnTitle:"No internet",logoutWarnMsg:"Logging out now may lose entries that haven't synced yet. Try again when you're online, or log out anyway.",logoutWarnYes:"Log out anyway",pwShow:"Show password",pwHide:"Hide password",syncOk:"Synced to cloud ✓",syncFail:"Sync failed — will retry",syncing:"Syncing…",syncGuest:"Guest — this phone only",syncOff:"Cloud off",saveFail:"Couldn't save! Try again",savePhoneOnly:"Phone only",saveGuestNote:"Guest — records stay only on this phone. Log in to back them up to the cloud.",lastSaved:"Saved",setPrefs:"Preferences",setLang:"Language",setBudgetCats:"Budget & categories",setData:"Data & privacy",setAbout:"About",autoSaveTitle:"Auto-save",autoSaveOn:"On — your records save to your account (cloud) automatically. As Guest, records stay only on this phone.",appVersion:"Version v3.9.3",aboutText:"Your everyday expense tracker — safely saved in your own account.",expBackupTitle:"Backup",expBackupBtn:"⬇ Download backup",autoSaveNote:"Auto-save is on — your records save to your account automatically.",installTip:"Chrome menu ⋮ > “Add to Home screen”",notifTitle:"Notifications",notifDaily:"Daily reminder",notifTime:"Time",notifOn:"On",notifOff:"Off",notifNeedPerm:"Allow notifications to turn this on",notifDenied:"Notifications are blocked — allow them in your phone settings",menuAccount:"Account",menuBudget:"Budget & categories",menuNotif:"Notifications",menuPrivacy:"Data & privacy",menuAbout:"About",menuTitle:"Menu",photoChange:"Change profile picture",photoSaved:"Profile picture saved ✓",photoTooBig:"That photo is too large — pick a smaller one",photoSaveFail:"Couldn't save the photo — try again",photoBadFile:"That file isn't a photo — pick a JPG or PNG image",notifSecond:"Second reminder",notifSecondTime:"Second reminder time",notifTest:"Test notification",notifTestBtn:"Test now",notifTestSent:"Test notification sent ✓",notifMissed:"You haven't added today's money yet — add it now.",verTitle:"Version & update",verNote:"Auto-save is on — your records save to your account automatically.",verCheck:"Check for update",verUpToDate:"You're on the latest version ✓",updateAvail:"New version available",updateNow:"Update now",notifAsking:"Asking for permission…",notifNoPrompt:"Couldn't ask for permission — allow Notifications in the browser's site settings",linkPassTitle:"Add password login",linkPassDesc:"Add a password here — sign in even if Gmail has a problem.",linkPassBtn:"Add password login",linkPassDone:"Password login added ✓ — you can now sign in with email and password too",authErrRecentLogin:"You signed in a while ago — sign in with Google again, then try",linkPassExists:"Password login is already added to this account ✓",myDataTitle:"Download my data",myDataDesc:"Download all your records into one file — if your phone or account ever has a problem, your records stay safe.",myDataBtn:"Download",myDataDone:"Your data was downloaded ✓",menuAnalytics:"Analytics",anTitle:"Analytics · Usage stats",anDesc:"Counts only — never who uses it or what they spend.",anLoading:"Loading…",anRefresh:"Refresh",anOwnerOnly:"Only the app owner can see this.",anNoRules:"Analytics rules aren't published yet — update the Firestore Rules (see ANALYTICS_RULES.md).",anLoadFail:"Couldn't load analytics — try again later.",anEmpty:"No stats yet — numbers will appear here once the app is used.",anTotalOpens:"Total opens",anTotalExp:"Total expenses added",anLast7:"Last 7 days",anLegOpens:"Opens",anLegExp:"Expenses",anUpdatedAt:"Updated:",menuCustomize:"Customize",menuRating:"Rate the app",custBtn:"Customize",bgTitle:"Background",bgDesc:"Set your own photo or a gradient as background.",bgPick:"Pick your own photo",bgGradTitle:"Or pick a gradient",bgRemove:"Remove background",bgSaved:"Background set ✓",bgRemoved:"Background removed",bgPhotoTooBig:"That photo is too large — pick one under 5 MB",bgPhotoBadFile:"That file isn't a photo — pick a JPG or PNG image",remSoundTitle:"Reminder sound",remSoundCustom:"Your own sound",remSoundPick:"Pick",remSoundRemove:"Remove",remSoundSaved:"Sound selected ✓",remSoundCustomSaved:"Your sound is saved ✓",remSoundTooBig:"That audio file is too large — pick one under 5 MB",remSoundBadFile:"That file isn't audio — pick an MP3 or other audio file",rateTitle:"How do you like the app?",rateDesc:"Give 1–5 stars — your feedback helps make the app better.",rateComment:"Comment (optional)",rateSubmit:"Send rating",rateThanks:"Thank you! ⭐ Your rating was received.",rateThanksSub:"You can rate again after 30 days.",rateNeedStars:"Pick how many stars first",rateSent:"Rating sent ✓",rateFail:"Couldn't send the rating — try again",rateNeedLogin:"Sign in first to rate — your rating is saved to your account.",rateLoginHint:"Sign in and your rating will be saved to your account.",anRatingTitle:"App rating",anRatingAvg:"Average rating",anRatingCount:"Total ratings",anRatingNone:"No ratings yet.",anRatingFail:"Couldn't load ratings.",themeTitle:"Theme",themeDesc:"Auto — follows your phone, or pick one yourself.",themeAuto:"Auto",themeLight:"Light",themeDark:"Dark",payMethod:"Payment method",payMethodNone:"Choose",payCash:"Cash",payBkash:"bKash",payNagad:"Nagad",payBank:"Bank",payCard:"Card",payOther:"Other",typeLabel:"Type",typeAll:"All",chartTitle7:"Last 7 days spending",chartTitle30:"Last 30 days spending",chartRange7:"7 days",chartRange30:"30 days",ieTitle:"Income vs expense",ieNet:"Saved",repExport:"Download CSV",customRemindTitle:"Remind me at",customRemind10:"In 10 min",customRemind30:"In 30 min",customRemind60:"In 1 hour",customRemindNext:"Next reminder: {day}, {time}",customRemindToday:"today",customRemindTomorrow:"tomorrow",customRemindFired:"Reminder — time to add today's entry.",anTimeTitle:"Time spent",anTimeToday:"Total time today",anTimeAvg:"Avg time per open",anTimeMin:"min",anTimeChart:"Minutes per day",anTimeUsers:"Time today by user",anTimeNone:"No time recorded today.",anTimeNeedRules:"Time-per-user needs the new rules — see ANALYTICS_RULES.md.",}
 };
 var CATS0=[["খাবার","Food"],["যাতায়াত","Transport"],["কেনাকাটা","Shopping"],["বিল","Bills"],["পড়াশোনা","Education"],["স্বাস্থ্য","Health"],["বিনোদন","Entertainment"],["ব্যক্তিগত","Personal"],["অন্যান্য","Other"]];
 var state={lang:"bn",budget:7000,txns:[],cats:CATS0.slice(),type:"expense",editId:null,sound:true,calOff:0,selDay:null,customBudget:null,calc:{money:"",daily:"",target:""},authMode:null,notif:{enabled:false,time:"21:00",secondEnabled:true,secondTime:"22:00",sound:"chime"},theme:"auto",chartDays:7};
@@ -1052,7 +1052,7 @@ function updateSaveStatus(){
   var dp=$("dataSavePill");
   if(dp){dp.textContent=!__kkLocalSaveOK?"!":(window.__kkAuthed&&window.__kkCloudState!=="fail")?"✓":"…";dp.classList.toggle("ok",__kkLocalSaveOK&&window.__kkAuthed&&window.__kkCloudState!=="fail");dp.classList.toggle("bad",!__kkLocalSaveOK)}
 }
-function loadState(){try{var raw=localStorage.getItem(lsKey());if(!raw)return;var d=JSON.parse(raw);if(!d||typeof d!=="object")return;if(d.lang==="bn"||d.lang==="en")state.lang=d.lang;if(typeof d.budget==="number"&&d.budget>=0)state.budget=d.budget;if(Array.isArray(d.txns))state.txns=d.txns;if(Array.isArray(d.cats)&&d.cats.length){state.cats=d.cats;CATS0.forEach(function(c){if(!state.cats.some(function(x){return x[1]===c[1]}))state.cats.push(c)})}if(typeof d.sound==="boolean")state.sound=d.sound;if(d.customBudget&&typeof d.customBudget==="object"&&typeof d.customBudget.amount==="number")state.customBudget=d.customBudget;if(d.calc&&typeof d.calc==="object")state.calc={money:d.calc.money||"",daily:d.calc.daily||"",target:d.calc.target||""};if(d.authMode==="guest"||d.authMode==="google"||d.authMode==="email")state.authMode=d.authMode;if(d.theme==="light"||d.theme==="dark"||d.theme==="auto")state.theme=d.theme;if(d.notif&&typeof d.notif==="object")state.notif={enabled:d.notif.enabled===true,time:/^\d{2}:\d{2}$/.test(d.notif.time||"")?d.notif.time:"21:00",secondEnabled:d.notif.secondEnabled!==false,secondTime:/^\d{2}:\d{2}$/.test(d.notif.secondTime||"")?d.notif.secondTime:"22:00",sound:(typeof NOTIF_SOUND_IDS!=="undefined"&&NOTIF_SOUND_IDS.indexOf(d.notif.sound)>=0?d.notif.sound:"chime")};}catch(e){}}
+function loadState(){try{var raw=localStorage.getItem(lsKey());if(!raw)return;var d=JSON.parse(raw);if(!d||typeof d!=="object")return;if(d.lang==="bn"||d.lang==="en")state.lang=d.lang;if(typeof d.budget==="number"&&d.budget>=0)state.budget=d.budget;if(Array.isArray(d.txns))state.txns=d.txns;if(Array.isArray(d.cats)&&d.cats.length){state.cats=d.cats;CATS0.forEach(function(c){if(!state.cats.some(function(x){return x[1]===c[1]}))state.cats.push(c)})}if(typeof d.sound==="boolean")state.sound=d.sound;if(d.customBudget&&typeof d.customBudget==="object"&&typeof d.customBudget.amount==="number")state.customBudget=d.customBudget;if(d.calc&&typeof d.calc==="object")state.calc={money:d.calc.money||"",daily:d.calc.daily||"",target:d.calc.target||""};if(d.authMode==="guest"||d.authMode==="google"||d.authMode==="email")state.authMode=d.authMode;if(d.theme==="light"||d.theme==="dark"||d.theme==="auto")state.theme=d.theme;if(d.notif&&typeof d.notif==="object")state.notif={enabled:d.notif.enabled===true,time:/^\d{2}:\d{2}$/.test(d.notif.time||"")?d.notif.time:"21:00",secondEnabled:d.notif.secondEnabled!==false,secondTime:/^\d{2}:\d{2}$/.test(d.notif.secondTime||"")?d.notif.secondTime:"22:00",sound:(typeof NOTIF_SOUND_IDS!=="undefined"&&NOTIF_SOUND_IDS.indexOf(d.notif.sound)>=0?d.notif.sound:"chime"),customRemindAt:(typeof d.notif.customRemindAt==="string"?d.notif.customRemindAt:null)};}catch(e){}}
 loadState();
 try{if(document.getElementById("budgetInput"))document.getElementById("budgetInput").value=state.budget;syncSoundToggle()}catch(e){}
 var $=function(id){return document.getElementById(id)};
@@ -1216,6 +1216,7 @@ function render(){
  if(window.__kkUpdateAccSummary){try{window.__kkUpdateAccSummary()}catch(e){}}
  updateSaveStatus();
  try{armReminder();}catch(e){}
+ try{syncCustomRemindUI();armCustomReminder();}catch(e){}
 }
 function renderChart(dl){
  var bars=$("bars");bars.innerHTML="";
@@ -1437,7 +1438,7 @@ document.querySelectorAll(".install-btn").forEach(function(b){b.addEventListener
  if(deferredPrompt){var p=deferredPrompt;deferredPrompt=null;p.prompt();if(p.userChoice){p.userChoice.then(function(){updateInstallUI()})}return}
  toast(t("installTip"));
 })});
-var APP_VERSION="3.9.2";
+var APP_VERSION="3.9.3";
 /* --- App update check (v3.4): on every load, ask the service worker if a
    newer version is waiting; show a banner so the user can reload to it.
    The banner also appears when a new worker takes control
@@ -1556,6 +1557,89 @@ function testNotif(){
   }
   return true;
 }
+/* --- Custom one-off reminder (v3.9.3): alarm-style — "remind me at
+   HH:MM" or in 10/30/60 minutes. Stored in state.notif.customRemindAt
+   (ISO) + mirrored to the user doc (users/{uid}.remindAt) so the GitHub
+   Action can push it when the app is closed. In-app it fires from a
+   timer with the chosen sound + vibration + toast. --- */
+var __customRemTimer=null;
+function customRemindLabel(iso){
+  var d=new Date(iso);if(isNaN(d))return "";
+  var time=d.toLocaleTimeString(state.lang==="bn"?"bn-BD":"en-GB",{hour:"2-digit",minute:"2-digit"});
+  var n=new Date();var isToday=d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();
+  return t("customRemindNext").replace("{day}",t(isToday?"customRemindToday":"customRemindTomorrow")).replace("{time}",time);
+}
+function syncCustomRemindUI(){
+  var line=$("customRemindLine"),txt=$("customRemindLineTxt"),inp=$("customRemindTime");
+  var iso=state.notif&&state.notif.customRemindAt;
+  if(line)line.hidden=!iso;
+  if(txt&&iso)txt.textContent=customRemindLabel(iso);
+  if(inp&&iso){var d=new Date(iso);if(!isNaN(d))inp.value=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+}
+function clearCustomReminder(push){
+  if(__customRemTimer){clearTimeout(__customRemTimer);__customRemTimer=null;}
+  if(state.notif)state.notif.customRemindAt=null;
+  saveState();syncCustomRemindUI();
+  if(push!==false&&window.__kkCloudPush){try{window.__kkCloudPush();}catch(e){}}
+}
+function setCustomReminder(when){
+  if(!(when instanceof Date)||isNaN(when))return;
+  state.notif=state.notif||{enabled:false,time:"21:00",secondEnabled:true,secondTime:"22:00",sound:"chime"};
+  state.notif.customRemindAt=when.toISOString();
+  saveState();syncCustomRemindUI();armCustomReminder();
+  /* The user just asked for a notification — make sure the browser is
+     allowed to show one (no-op if already granted/denied). */
+  try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission();}catch(e){}
+  if(window.__kkCloudPush){try{window.__kkCloudPush();}catch(e){}}
+}
+function armCustomReminder(){
+  if(__customRemTimer){clearTimeout(__customRemTimer);__customRemTimer=null;}
+  var iso=state.notif&&state.notif.customRemindAt;
+  if(!iso)return;
+  var ms=new Date(iso).getTime()-Date.now();
+  if(ms<=0){fireCustomReminder();return;}
+  __customRemTimer=setTimeout(fireCustomReminder,ms);
+}
+function fireCustomReminder(){
+  __customRemTimer=null;
+  /* Already tracked today — nothing left to remind about. */
+  if(hasEntryToday()){clearCustomReminder(true);return;}
+  var body=notifBody();
+  if("serviceWorker" in navigator&&navigator.serviceWorker.controller){
+    navigator.serviceWorker.ready.then(function(reg){return reg.showNotification("Khoroch Kori",{body:body,icon:"icons/icon-192.png",badge:"icons/icon-192.png",tag:"khoroch-custom"});}).catch(function(){try{new Notification("Khoroch Kori",{body:body,tag:"khoroch-custom"});}catch(e2){}});
+  }else if("Notification" in window&&Notification.permission==="granted"){
+    try{new Notification("Khoroch Kori",{body:body,tag:"khoroch-custom"});}catch(e){}
+  }
+  try{playReminderSound();}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate(200);}catch(e){}
+  toast(t("customRemindFired"));
+  clearCustomReminder(true);
+}
+/* --- Time spent (v3.9.3): accumulate visible seconds and flush them to
+   appstats (totalSeconds) + activity/{uid}/days/{date} (seconds, sessions).
+   Only visible time counts; each flush sends ONLY the seconds since the
+   previous flush. The Firestore write lives in the module script
+   (window.__kkTrackTime) — the classic script has no Firestore access. --- */
+var __kkTimeVisibleSince=0,__kkTimeStarted=false,__kkTimeTimer=null;
+function __kkTimeFlush(){
+  if(!__kkTimeStarted||!__kkTimeVisibleSince)return;
+  var now=Date.now();
+  var chunk=Math.floor((now-__kkTimeVisibleSince)/1000);
+  __kkTimeVisibleSince=now;
+  if(chunk>0&&window.__kkTrackTime){try{window.__kkTrackTime(chunk,false);}catch(e){}}
+}
+function __kkTimeStart(){
+  if(__kkTimeStarted||!window.__kkTrackTime)return;
+  __kkTimeStarted=true;
+  if(document.visibilityState==="visible")__kkTimeVisibleSince=Date.now();
+  try{window.__kkTrackTime(0,true);}catch(e){}
+  __kkTimeTimer=setInterval(function(){__kkTimeFlush();},60000);
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible"){if(!__kkTimeVisibleSince)__kkTimeVisibleSince=Date.now();}
+    else{__kkTimeFlush();__kkTimeVisibleSince=0;}
+  });
+  window.addEventListener("pagehide",function(){__kkTimeFlush();});
+}
 function syncNotifUI(){
   var tg=$("notifToggle"),tm=$("notifTime");
   if(tg){var on=!!(state.notif&&state.notif.enabled);tg.innerHTML=(on?ICON.bell:ICON.bellOff)+"<span>"+t(on?"notifOn":"notifOff")+"</span>";tg.setAttribute("aria-pressed",on?"true":"false");}
@@ -1618,9 +1702,25 @@ function syncNotifUI(){
     saveState();armReminder();
   });
   if(tb)tb.addEventListener("click",function(){testNotif();});
-  syncNotifUI();armReminder();
+  document.querySelectorAll("[data-custom-remind]").forEach(function(ch){
+    ch.addEventListener("click",function(){
+      var mins=parseInt(ch.getAttribute("data-custom-remind"),10)||0;
+      if(mins>0)setCustomReminder(new Date(Date.now()+mins*60000));
+    });
+  });
+  var crt=$("customRemindTime");
+  if(crt)crt.addEventListener("change",function(){
+    var m=/^(\d{2}):(\d{2})$/.exec(crt.value||"");if(!m)return;
+    var d=new Date();d.setHours(+m[1],+m[2],0,0);
+    /* Time already passed today — schedule it for tomorrow. */
+    if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);
+    setCustomReminder(d);
+  });
+  var crc=$("customRemindClear");
+  if(crc)crc.addEventListener("click",function(){clearCustomReminder(true);});
+  syncNotifUI();syncCustomRemindUI();armReminder();armCustomReminder();
 })();
-document.addEventListener("visibilitychange",function(){if(!document.hidden){try{armReminder();}catch(e){}}});
+document.addEventListener("visibilitychange",function(){if(!document.hidden){try{armReminder();armCustomReminder();}catch(e){}}});
 updateInstallUI();
 try{applyBackground();}catch(e){}
 try{renderSoundList();}catch(e){}
@@ -1888,8 +1988,8 @@ function logoutCleanup(){
   __kkUid=null;window.__kkAuthed=false;resetState();
 }
 /* --- Auth screen (Login / Register / Forgot) --- */
-var authStep="email";var authEmail="";
-function showAuthScreen(){var s=$("authScreen");if(!s)return;s.hidden=false;updateAuthScreen();setAuthStep("email")}
+
+function showAuthScreen(){var s=$("authScreen");if(!s)return;s.hidden=false;updateAuthScreen();showAuthForm("login")}
 function hideAuthScreen(){var s=$("authScreen");if(s)s.hidden=true}
 /* Auth gate (FIX 1): the branded splash stays until Firebase reports the
    FIRST auth state. Only then do we show Home (logged in) or the login
@@ -1909,33 +2009,29 @@ function updateAuthScreen(){
 }
 function showAuthErr(msg){var e=$("authErr");if(e){e.textContent=msg;e.hidden=false}}
 function hideAuthErr(){var e=$("authErr");if(e)e.hidden=true}
-function setAuthStep(step){
-  authStep=step;
-  var em=$("authEmail").value.trim();
-  if(step!=="email"&&em)authEmail=em;
-  $("authEmailRow").hidden=step!=="email"&&step!=="forgot";
-  $("authStepEmail").hidden=step==="email"||step==="forgot";
-  if(step!=="email"&&step!=="forgot")$("authStepEmailTxt").textContent=authEmail;
-  $("authNameRow").hidden=step!=="signup";
-  $("authPassRow").hidden=step!=="password"&&step!=="signup";
-  $("authPass2Row").hidden=step!=="signup";
-  $("authGoogleOnly").hidden=step!=="googleonly";
-  $("authSubmit").hidden=step==="googleonly";
-  $("authForgot").hidden=step!=="password";
-  $("authBackLogin").hidden=step!=="forgot";
-  var key=step==="password"?"authLoginBtn":step==="signup"?"authRegBtn":step==="forgot"?"authResetSend":"authContinue";
-  var txt=$("authSubmitTxt");
-  txt.textContent=t(key);txt.dataset.i=key;
-  if(step==="email"){$("authPass").value="";$("authPass2").value="";}
-  if(step==="password"||step==="signup")$("authPass").focus();
+/* --- Auth screen (v3.9.3): two plain forms — Log in / Create account —
+   plus a small reset form. No steps, no email check up front: the user
+   picks the form, exactly like the big apps. All strings here are
+   hardcoded English — the auth screen is English-only by design. --- */
+function showAuthForm(which){
+  var lf=$("authLoginForm"),sf=$("authSignupForm"),rf=$("authResetForm");
+  if(lf)lf.hidden=which!=="login";
+  if(sf)sf.hidden=which!=="signup";
+  if(rf)rf.hidden=which!=="reset";
   hideAuthErr();
+  if(which==="reset"){var re=$("authResetEmail");if(re){var le=$("authEmail");if(le&&le.value)re.value=le.value;re.focus();}}
+  else if(which==="signup"){var nm=$("authName");if(nm)nm.focus();}
+  else{var em=$("authEmail");if(em)em.focus();}
 }
-function setAuthBusy(b){
-  var btn=$("authSubmit");if(!btn)return;
+/* Short English error lines for the auth screen only (the rest of the app
+   keeps its translated authErrText). */
+var AUTH_ERR_EN={"auth/invalid-email":"Enter a valid email.","auth/user-not-found":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/invalid-credential":"Wrong email or password.","auth/email-already-in-use":"This email already has an account — log in.","auth/weak-password":"Password must be at least 6 characters.","auth/too-many-requests":"Too many tries — try again later.","auth/network-request-failed":"No internet connection.","auth/popup-closed-by-user":"Google sign-in was closed.","auth/cancelled-popup-request":"Google sign-in was closed.","auth/operation-not-allowed":"This sign-in method is not enabled.","auth/requires-recent-login":"Sign in with Google again, then try."};
+function authErrEn(err){var code=(err&&err.code)||"";return AUTH_ERR_EN[code]||"Something went wrong — try again.";}
+function setAuthBusy(btn,b){
+  if(!btn)return;
   btn.disabled=b;
-  var txt=$("authSubmitTxt");
-  if(b){btn.dataset.oldTxt=txt.textContent;txt.innerHTML='<span class="spin"></span> '+t("authLoading")}
-  else{txt.textContent=btn.dataset.oldTxt||t(txt.dataset.i||"authContinue")}
+  if(b){btn.dataset.oldTxt=btn.textContent;btn.innerHTML='<span class="spin"></span> Please wait…'}
+  else if(btn.dataset.oldTxt){btn.textContent=btn.dataset.oldTxt;delete btn.dataset.oldTxt}
 }
 function authErrText(err){
   var code=(err&&err.code)||"";
@@ -1943,52 +2039,68 @@ function authErrText(err){
   return t(map[code]||"authErrUnknown");
 }
 function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
-$("authForgot").addEventListener("click",function(){setAuthStep("forgot")});
-$("authBackLogin").addEventListener("click",function(){setAuthStep("password")});
-$("authChangeEmail").addEventListener("click",function(){setAuthStep("email")});
+$("authForgot").addEventListener("click",function(){showAuthForm("reset")});
+$("authToSignup").addEventListener("click",function(){showAuthForm("signup")});
+$("authToLogin").addEventListener("click",function(){showAuthForm("login")});
+$("authResetBack").addEventListener("click",function(){showAuthForm("login")});
 $("authPwToggle").addEventListener("click",function(){
   var p=$("authPass");var show=p.type==="password";p.type=show?"text":"password";
   $("authPwToggle").innerHTML=show?ICON.eyeOff:ICON.eye;
   $("authPwToggle").setAttribute("aria-label",show?t("pwHide"):t("pwShow"));
 });
 $("authGuestBtn").addEventListener("click",function(){setAuthMode("guest");hideAuthScreen();toast(t("welcomeBack"))});
-$("authForm").addEventListener("submit",function(e){
+$("authLoginForm").addEventListener("submit",function(e){
   e.preventDefault();
-  if(!window.FIREBASE_CONFIGURED){updateAuthScreen();showAuthErr(t("authSetup"));return}
+  if(!window.FIREBASE_CONFIGURED){updateAuthScreen();showAuthErr("Sign-in needs Firebase setup.");return}
   var A=window.__kkAuth;
-  if(!A){showAuthErr(t("authSetup"));return}
-  var email=$("authEmail").value.trim()||authEmail;
-  function fail(err){setAuthBusy(false);showAuthErr(authErrText(err))}
-  if(authStep==="email"){
-    if(!validEmail(email)){showAuthErr(t("authNeedEmail"));$("authEmail").focus();return}
-    hideAuthErr();setAuthBusy(true);
-    A.methods(email).then(function(methods){
-      setAuthBusy(false);authEmail=email;
-      if(methods.indexOf("password")!==-1)setAuthStep("password");
-      else if(methods.length===0)setAuthStep("signup");
-      else setAuthStep("googleonly");
-    }).catch(fail);
-    return;
-  }
-  if(authStep==="forgot"){
-    if(!validEmail(email)){showAuthErr(t("authNeedEmail"));$("authEmail").focus();return}
-    hideAuthErr();setAuthBusy(true);
-    A.reset(email).then(function(){setAuthBusy(false);toast(t("authResetSent"));setAuthStep("password")}).catch(fail);
-    return;
-  }
+  if(!A){showAuthErr("Sign-in needs Firebase setup.");return}
+  var email=$("authEmail").value.trim();
   var pass=$("authPass").value;
-  if(authStep==="signup"){
-    var name=$("authName").value.trim(),pass2=$("authPass2").value;
-    if(!name){showAuthErr(t("authNeedName"));return}
-    if(pass.length<6){showAuthErr(t("authNeedPass"));return}
-    if(pass!==pass2){showAuthErr(t("authPassMismatch"));return}
-    hideAuthErr();setAuthBusy(true);
-    A.signUp(name,email,pass).then(function(){setAuthBusy(false)}).catch(fail);
-    return;
-  }
-  if(pass.length<6){showAuthErr(t("authNeedPass"));return}
-  hideAuthErr();setAuthBusy(true);
-  A.signIn(email,pass).then(function(){setAuthBusy(false)}).catch(fail);
+  var btn=$("authLoginBtn");
+  function fail(err){setAuthBusy(btn,false);showAuthErr(authErrEn(err))}
+  if(!validEmail(email)){showAuthErr("Enter a valid email.");$("authEmail").focus();return}
+  if(pass.length<6){showAuthErr("Password must be at least 6 characters.");$("authPass").focus();return}
+  hideAuthErr();setAuthBusy(btn,true);
+  A.signIn(email,pass).then(function(){setAuthBusy(btn,false)}).catch(function(err){
+    /* Wrong password and unknown email both come back as
+       invalid-credential — one methods() call tells them apart: a
+       Google-only account gets the Google hint instead. */
+    if(err&&err.code==="auth/invalid-credential"&&A.methods){
+      A.methods(email).then(function(methods){
+        setAuthBusy(btn,false);
+        if(methods&&methods.indexOf("google.com")!==-1)showAuthErr("This email uses Google sign-in.");
+        else showAuthErr("Wrong email or password.");
+      }).catch(function(){setAuthBusy(btn,false);showAuthErr("Wrong email or password.")});
+      return;
+    }
+    fail(err);
+  });
+});
+$("authSignupForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(!window.FIREBASE_CONFIGURED){updateAuthScreen();showAuthErr("Sign-in needs Firebase setup.");return}
+  var A=window.__kkAuth;
+  if(!A){showAuthErr("Sign-in needs Firebase setup.");return}
+  var name=$("authName").value.trim(),email=$("authEmail2").value.trim(),pass=$("authPassS").value,pass2=$("authPass2").value;
+  var btn=$("authSignupBtn");
+  function fail(err){setAuthBusy(btn,false);showAuthErr(authErrEn(err))}
+  if(!name){showAuthErr("Enter your name.");$("authName").focus();return}
+  if(!validEmail(email)){showAuthErr("Enter a valid email.");$("authEmail2").focus();return}
+  if(pass.length<6){showAuthErr("Password must be at least 6 characters.");$("authPassS").focus();return}
+  if(pass!==pass2){showAuthErr("Passwords do not match.");$("authPass2").focus();return}
+  hideAuthErr();setAuthBusy(btn,true);
+  A.signUp(name,email,pass).then(function(){setAuthBusy(btn,false)}).catch(fail);
+});
+$("authResetForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(!window.FIREBASE_CONFIGURED){updateAuthScreen();showAuthErr("Sign-in needs Firebase setup.");return}
+  var A=window.__kkAuth;
+  if(!A){showAuthErr("Sign-in needs Firebase setup.");return}
+  var email=$("authResetEmail").value.trim();
+  var btn=$("authResetBtn");
+  if(!validEmail(email)){showAuthErr("Enter a valid email.");$("authResetEmail").focus();return}
+  hideAuthErr();setAuthBusy(btn,true);
+  A.reset(email).then(function(){setAuthBusy(btn,false);toast("Reset link sent — check your email.");showAuthForm("login")}).catch(function(err){setAuthBusy(btn,false);showAuthErr(authErrEn(err))});
 });
 /* --- Confirm modal (delete + offline-logout warning) --- */
 var confirmCb=null;
@@ -2258,6 +2370,25 @@ function renderAnalytics(){
         +'<div class="an-card"><b>'+rc+'</b><span>'+esc(t("anRatingCount"))+'</span></div>'
         +'</div>';
       var mx=1;app.days.forEach(function(d){mx=Math.max(mx,d.opens||0,d.expenses||0);});
+      /* --- Time spent (v3.9.3): today's minutes + avg per open, and a
+         7-day minutes chart (same bar pattern as opens/expenses). --- */
+      var td=null;app.days.forEach(function(d){if(d.date===todayStr())td=d;});
+      var tSec=td?td.totalSeconds||0:0;
+      var tOpens=td?td.opens||0:0;
+      var tAvg=tOpens>0?Math.round(tSec/tOpens/60):null;
+      html+='<h3 style="margin:16px 0 6px">'+esc(t("anTimeTitle"))+'</h3>';
+      html+='<div class="an-cards">'
+        +'<div class="an-card"><b>'+Math.round(tSec/60)+' '+esc(t("anTimeMin"))+'</b><span>'+esc(t("anTimeToday"))+'</span></div>'
+        +'<div class="an-card"><b>'+(tAvg===null?"—":tAvg+" "+esc(t("anTimeMin")))+'</b><span>'+esc(t("anTimeAvg"))+'</span></div>'
+        +'</div>';
+      var mxT=1;app.days.forEach(function(d){mxT=Math.max(mxT,d.totalSeconds||0);});
+      html+='<div class="an-bars">';
+      app.days.forEach(function(d){
+        var th=Math.max(3,Math.round((d.totalSeconds||0)/mxT*96));
+        html+='<div class="an-day"><div class="an-pair"><i class="an-bar an-op" style="height:'+th+'px"></i></div><span>'+esc(String(d.date).slice(5))+'</span></div>';
+      });
+      html+='</div>';
+      html+='<div class="an-legend"><span><i class="an-dot an-op"></i>'+esc(t("anTimeChart"))+'</span></div>';
       html+='<h3 style="margin:16px 0 4px">'+esc(t("anLast7"))+'</h3>';
       html+='<div class="an-bars">';
       app.days.forEach(function(d){
@@ -2267,6 +2398,18 @@ function renderAnalytics(){
       html+='</div>';
       html+='<div class="an-legend"><span><i class="an-dot an-op"></i>'+esc(t("anLegOpens"))+'</span><span><i class="an-dot an-ex"></i>'+esc(t("anLegExp"))+'</span></div>';
     });
+    if(data.timeToday){
+      html+='<h3 style="margin:16px 0 6px">'+esc(t("anTimeUsers"))+'</h3>';
+      if(data.timeToday.length){
+        data.timeToday.forEach(function(u){
+          html+='<div class="cmp-row"><span>'+esc(u.name||"User")+'</span><b>'+Math.round((u.seconds||0)/60)+' '+esc(t("anTimeMin"))+'</b></div>';
+        });
+      }else{
+        html+='<p class="muted">'+esc(t("anTimeNone"))+'</p>';
+      }
+    }else{
+      html+='<p class="muted">'+esc(t("anTimeNeedRules"))+'</p>';
+    }
     body.innerHTML=html;
     if(rb){
       if(data.ratings){
@@ -2307,11 +2450,12 @@ $("linkPassBtn").addEventListener("click",function(){
     toast(t("linkPassDone"));$("linkPass").value="";$("linkPass2").value="";
   }).catch(function(err){toast(authErrText(err))}).then(function(){$("linkPassBtn").disabled=false});
 });
-window.KK={state:state,render:render,saveState:saveState,applyLang:applyLang,loadState:loadState,updateSaveStatus:updateSaveStatus,updateHeaderAuth:updateHeaderAuth,setAuthMode:setAuthMode,setUid:setUid,resetState:resetState,logoutCleanup:logoutCleanup,showAuthScreen:showAuthScreen,hideAuthScreen:hideAuthScreen,authErrText:authErrText,askLogoutOffline:askLogoutOffline,askDelete:askDelete,renderHist:renderHist,renderReports:renderReports,toast:toast,fmt:fmt,fmtDate:fmtDate,sumWhere:sumWhere,isExp:isExp,monthKey:monthKey,nowMonth:nowMonth,t:t,checkAppUpdate:checkAppUpdate,showUpdateBar:showUpdateBar,nextReminderMs:nextReminderMs,fireReminder:fireReminder,armReminder:armReminder,todaySpent:todaySpent,notifBody:notifBody,hasEntryToday:hasEntryToday,hasExpenseToday:hasEntryToday,testNotif:testNotif,cachedProfile:cachedProfile,saveCachedProfile:saveCachedProfile,cachedPhoto:cachedPhoto,setCachedPhoto:setCachedPhoto,currentPhotoURL:currentPhotoURL,photoDataURL:photoDataURL,openMenu:openMenu,switchView:switchView,moveTabPill:moveTabPill,nextReminderMsFor:nextReminderMsFor,syncOwnerMenu:syncOwnerMenu,renderAnalytics:renderAnalytics,downloadMyData:downloadMyData,reminderMsg:reminderMsg,playReminderSound:playReminderSound,applyBackground:applyBackground,setBgGradient:setBgGradient,clearBackground:clearBackground,syncRatingUI:syncRatingUI,submitRating:submitRating,renderSoundList:renderSoundList,renderBgUI:renderBgUI,applyTheme:applyTheme,setTheme:setTheme,APP_VERSION:APP_VERSION};
+window.KK={state:state,render:render,saveState:saveState,applyLang:applyLang,loadState:loadState,updateSaveStatus:updateSaveStatus,updateHeaderAuth:updateHeaderAuth,setAuthMode:setAuthMode,setUid:setUid,resetState:resetState,logoutCleanup:logoutCleanup,showAuthScreen:showAuthScreen,hideAuthScreen:hideAuthScreen,authErrText:authErrText,askLogoutOffline:askLogoutOffline,askDelete:askDelete,renderHist:renderHist,renderReports:renderReports,toast:toast,fmt:fmt,fmtDate:fmtDate,sumWhere:sumWhere,isExp:isExp,monthKey:monthKey,nowMonth:nowMonth,t:t,checkAppUpdate:checkAppUpdate,showUpdateBar:showUpdateBar,nextReminderMs:nextReminderMs,fireReminder:fireReminder,armReminder:armReminder,todaySpent:todaySpent,notifBody:notifBody,hasEntryToday:hasEntryToday,hasExpenseToday:hasEntryToday,testNotif:testNotif,cachedProfile:cachedProfile,saveCachedProfile:saveCachedProfile,cachedPhoto:cachedPhoto,setCachedPhoto:setCachedPhoto,currentPhotoURL:currentPhotoURL,photoDataURL:photoDataURL,openMenu:openMenu,switchView:switchView,moveTabPill:moveTabPill,nextReminderMsFor:nextReminderMsFor,syncOwnerMenu:syncOwnerMenu,renderAnalytics:renderAnalytics,downloadMyData:downloadMyData,reminderMsg:reminderMsg,playReminderSound:playReminderSound,applyBackground:applyBackground,setBgGradient:setBgGradient,clearBackground:clearBackground,syncRatingUI:syncRatingUI,submitRating:submitRating,renderSoundList:renderSoundList,renderBgUI:renderBgUI,applyTheme:applyTheme,setTheme:setTheme,startTimeTracking:__kkTimeStart,APP_VERSION:APP_VERSION};
 $("fDate").value=todayStr();
 applyLang();
 setTimeout(function(){try{moveTabPill()}catch(e){}},60);
 if(!window.FIREBASE_CONFIGURED){window.__kkAuthReady(null)}
+try{__kkTimeStart();}catch(e){} /* no-op until the module defines __kkTrackTime */
 /* Fallbacks so the app never hangs on the splash: if the Firebase module
    never loads (slow/blocked CDN), show the app as Guest after 6 s; the
    10 s fallback covers a module that loaded but never resolved auth. */
@@ -2408,6 +2552,26 @@ document.getElementById("logoutBtn").addEventListener("click",function(){
       }catch(e){}
     }
     window.__kkTrackStat=trackStat;
+    /* --- Time spent (v3.9.3): visible seconds per user-day + total seconds
+       on the shared daily counters. Called by the classic script's timer;
+       each call adds ONLY the seconds passed in (no double-counting). --- */
+    function trackTime(seconds,isNewSession){
+      if(!currentUser||!currentUid)return;
+      seconds=Math.max(0,Math.floor(+seconds||0));
+      try{
+        var day=statDayStr();
+        var ref=m.fsMod.doc(db,"appstats",STATS_APP_ID,"daily",day);
+        var patch={updatedAt:m.fsMod.serverTimestamp()};
+        if(seconds>0)patch.totalSeconds=m.fsMod.increment(seconds);
+        m.fsMod.setDoc(ref,patch,{merge:true}).catch(function(){});
+        var actRef=m.fsMod.doc(db,"activity",currentUid,"days",day);
+        var act={date:day,updatedAt:m.fsMod.serverTimestamp(),name:(currentUser.displayName||"")};
+        if(seconds>0)act.seconds=m.fsMod.increment(seconds);
+        if(isNewSession)act.sessions=m.fsMod.increment(1);
+        m.fsMod.setDoc(actRef,act,{merge:true}).catch(function(){});
+      }catch(e){}
+    }
+    window.__kkTrackTime=trackTime;
     /* --- Firebase Cloud Messaging (v3.6): background push reminders.
        VAPID_KEY is a placeholder until the owner adds the real key from
        the Firebase console (Cloud Messaging → Web Push certificates).
@@ -2469,7 +2633,7 @@ document.getElementById("logoutBtn").addEventListener("click",function(){
         var col=m.fsMod.collection(db,"appstats",app.id,"daily");
         function toDays(snap){
           var days=[];
-          snap.forEach(function(d){var v=d.data()||{};days.push({date:d.id,opens:+v.opens||0,expenses:+v.expenses||0});});
+          snap.forEach(function(d){var v=d.data()||{};days.push({date:d.id,opens:+v.opens||0,expenses:+v.expenses||0,totalSeconds:+v.totalSeconds||0});});
           days.sort(function(a,b){return a.date<b.date?-1:1});
           return days;
         }
@@ -2485,11 +2649,24 @@ document.getElementById("logoutBtn").addEventListener("click",function(){
           }
           return Promise.all(jobs).then(function(snaps){
             var days=[];
-            snaps.forEach(function(sn){if(sn&&sn.exists()){var v=sn.data()||{};days.push({date:sn.id,opens:+v.opens||0,expenses:+v.expenses||0});}});
+            snaps.forEach(function(sn){if(sn&&sn.exists()){var v=sn.data()||{};days.push({date:sn.id,opens:+v.opens||0,expenses:+v.expenses||0,totalSeconds:+v.totalSeconds||0});}});
             days.sort(function(a,b){return a.date<b.date?-1:1});
             return days;
           });
         });
+      },
+      /* Time today, per user (owner only): collection-group query over
+         activity/{uid}/days/{date}, filtered on the date field (the doc
+         id alone cannot be queried in a collection group). Returns the
+         top 10 by seconds, or null if the rules are not published yet. */
+      loadTimeToday:function(){
+        var today=statDayStr();
+        return m.fsMod.getDocs(m.fsMod.query(m.fsMod.collectionGroup(db,"days"),m.fsMod.where("date","==",today),m.fsMod.limit(50))).then(function(snap){
+          var list=[];
+          snap.forEach(function(d){var v=d.data()||{};list.push({name:String(v.name||""),seconds:+v.seconds||0,sessions:+v.sessions||0});});
+          list.sort(function(a,b){return b.seconds-a.seconds;});
+          return list.slice(0,10);
+        }).catch(function(){return null;});
       },
       load:function(){
         if(!window.__kkIsOwner)return Promise.reject({code:"analytics/not-owner"});
@@ -2511,7 +2688,8 @@ document.getElementById("logoutBtn").addEventListener("click",function(){
             var avg=list.length?list.reduce(function(a,b){return a+b.stars;},0)/list.length:0;
             out.ratings={count:list.length,avg:Math.round(avg*10)/10,recent:list.slice(-5).reverse()};
           }).catch(function(){out.ratings=null;});
-          return Promise.all(jobs.concat([ratingsJob])).then(function(){return out;});
+          var timeJob=self.loadTimeToday().then(function(list){out.timeToday=list;}).catch(function(){out.timeToday=null;});
+          return Promise.all(jobs.concat([ratingsJob,timeJob])).then(function(){return out;});
         }
         if(currentUserNow())return loadStats();
         /* Auth state may still be settling (slow module load): wait once
@@ -2537,7 +2715,7 @@ document.getElementById("logoutBtn").addEventListener("click",function(){
         if(c&&typeof c==="object")return {bn:c.bn||"",en:c.en||""};
         return {bn:String(c||""),en:String(c||"")};
       });
-      return {txns:s.txns,budget:s.budget,cats:cats,customBudget:s.customBudget||null,calc:s.calc||null,lang:s.lang,notif:{enabled:!!(s.notif&&s.notif.enabled),time:(s.notif&&s.notif.time)||"21:00",secondEnabled:(s.notif&&s.notif.secondEnabled)!==false,secondTime:(s.notif&&s.notif.secondTime)||"22:00",sound:["chime","bell","bird","beep","calm","custom"].indexOf(s.notif&&s.notif.sound)>=0?s.notif.sound:"chime"},profile:{name:(currentUser&&currentUser.displayName)||"",photo:(window.KK&&window.KK.cachedPhoto?window.KK.cachedPhoto():"")||(currentUser&&currentUser.photoURL)||"",email:(currentUser&&currentUser.email)||""},updatedAt:m.fsMod.serverTimestamp()};
+      return {txns:s.txns,budget:s.budget,cats:cats,customBudget:s.customBudget||null,calc:s.calc||null,lang:s.lang,remindAt:(s.notif&&s.notif.customRemindAt)||null,notif:{enabled:!!(s.notif&&s.notif.enabled),time:(s.notif&&s.notif.time)||"21:00",secondEnabled:(s.notif&&s.notif.secondEnabled)!==false,secondTime:(s.notif&&s.notif.secondTime)||"22:00",sound:["chime","bell","bird","beep","calm","custom"].indexOf(s.notif&&s.notif.sound)>=0?s.notif.sound:"chime"},profile:{name:(currentUser&&currentUser.displayName)||"",photo:(window.KK&&window.KK.cachedPhoto?window.KK.cachedPhoto():"")||(currentUser&&currentUser.photoURL)||"",email:(currentUser&&currentUser.email)||""},updatedAt:m.fsMod.serverTimestamp()};
     }
     /* Merge a cloud doc into local state. Local entries ALWAYS win when
        the cloud doc is missing or empty — an empty cloud state must never
@@ -2561,6 +2739,9 @@ document.getElementById("logoutBtn").addEventListener("click",function(){
       }
       if(d.customBudget)s.customBudget=d.customBudget;
       if(d.calc)s.calc=d.calc;
+      if(typeof d.remindAt==="string"&&d.remindAt){if(!s.notif)s.notif={enabled:false,time:"21:00",secondEnabled:true,secondTime:"22:00",sound:"chime"};s.notif.customRemindAt=d.remindAt;}
+      else if(d.remindAt===null){if(s.notif)s.notif.customRemindAt=null;}
+      else if(d.remindAt===undefined&&s.notif&&s.notif.customRemindAt&&new Date(s.notif.customRemindAt).getTime()<=Date.now()){s.notif.customRemindAt=null;}
       if(d.lang==="bn"||d.lang==="en")s.lang=d.lang;
       if(d.notif&&typeof d.notif==="object")s.notif={enabled:d.notif.enabled===true,time:/^\d{2}:\d{2}$/.test(d.notif.time||"")?d.notif.time:"21:00",secondEnabled:d.notif.secondEnabled!==false,secondTime:/^\d{2}:\d{2}$/.test(d.notif.secondTime||"")?d.notif.secondTime:"22:00",sound:["chime","bell","bird","beep","calm","custom"].indexOf(d.notif.sound)>=0?d.notif.sound:"chime"};
       if(d.profile&&typeof d.profile==="object"){
@@ -2788,6 +2969,7 @@ document.getElementById("logoutBtn").addEventListener("click",function(){
         refreshAuthUI(u);
         if(out)out.hidden=true;if(inn)inn.hidden=false;
         try{trackStat("opens")}catch(e){}
+        try{if(window.KK&&window.KK.startTimeTracking)window.KK.startTimeTracking();}catch(e){}
         try{registerFcm()}catch(e){}
         refetchCloud();
         if(window.KK)window.KK.hideAuthScreen();
