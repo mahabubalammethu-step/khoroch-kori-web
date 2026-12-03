@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.use_as_origin", "delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.methu.khorochkori",
+      "sha256_cert_fingerprints": ["35:EF:2F:F7:31:C3:99:BD:3E:05:38:C3:4C:9E:B7:85:9A:53:9E:8A:61:85:E3:F0:78:47:61:8F:0B:DD:6C:31"]
+    }
+  }
+]
