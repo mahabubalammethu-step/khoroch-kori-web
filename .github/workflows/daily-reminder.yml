@@ -1,12 +1,18 @@
-# Daily reminder push — Khoroch Kori (v3.6)
-# Runs every day at 21:00 Asia/Dhaka (15:00 UTC). Sends an FCM push ONLY
-# to users who have a stored FCM token AND did not add an expense today.
+# Bela reminder push — Khoroch Kori (v3.9.8)
+# Runs at 09:00, 14:00 and 21:00 Asia/Dhaka (03:00, 08:00, 15:00 UTC).
+# Sends an FCM push ONLY to users who have a stored FCM token, have
+# reminders enabled, AND did not add an entry in the current bela
+# (morning 05:00-11:59 / afternoon 12:00-17:59 / night 18:00-23:59).
 # The service-account JSON comes from the GitHub secret
 # FIREBASE_SERVICE_ACCOUNT — no key is ever committed to this repo.
-name: Daily reminder push
+# NOTE: that secret is still missing (2026-12-03) — until the owner
+# pastes it into the repo secrets, this workflow exits non-zero.
+name: Bela reminder push
 
 on:
   schedule:
+    - cron: '0 3 * * *' # 09:00 Asia/Dhaka
+    - cron: '0 8 * * *' # 14:00 Asia/Dhaka
     - cron: '0 15 * * *' # 21:00 Asia/Dhaka
   workflow_dispatch: # manual run from the Actions tab
 
