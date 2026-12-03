@@ -1,4 +1,4 @@
-/* Khoroch Kori service worker — v24.
+/* Khoroch Kori service worker — v25.
    index.html is NETWORK-FIRST (with cache fallback): a new version must
    reach the phone instead of a stale cached copy. The rest of the app
    shell stays cache-first; Google Fonts stay network-first.
@@ -6,11 +6,16 @@
    clicks, and the daily reminder via Periodic Sync (best effort, local
    only — the browser decides when a sync runs, so it may fire late or
    not at all while the phone/browser is off). */
-var CACHE = "khoroch-kori-v24";
-/* Rotating reminder copy (v3.7, Duolingo-style) — same Bengali list as
-   the app page (REMINDER_MSGS_BN) and the GitHub Action. One line per
-   day, by day of year. */
-var KK_PUSH_MSGS = ["হাজার বার বললাম, তাও আজকের খরচ লিখলে না 🙏","আমি এখানে অপেক্ষা করছি… আজকের টাকাটা লিখে নাও 😢","তোমার টাকার হিসাবটা কে রাখবে, আমি ছাড়া? 💸","আজকেও লিখলে না? কাল ভুলে যাবা কিন্তু! 📝","এক মিনিট! খরচটা লিখে নাও, নাহলে হিসাব হারিয়ে যাবে ✍️","তুমি আজকের টাকাটা অ্যাড করো নাই, দ্রুত করে নাও 😅","হিসাব না লিখলে টাকা কোথায় যায়, জানবা কেমনে? 😄"];
+var CACHE = "khoroch-kori-v25";
+/* Bela reminder copy (v3.9.8) — one line per bela, [Bengali, English];
+   the page mirrors the user's language into IndexedDB ("kk-notif") so
+   the service worker can pick the right one. The GitHub Action carries
+   the same lines. */
+var KK_BELA_MSGS = {
+  1: ["সকালের খরচটা লিখে নাও ✍️", "Time to write down this morning's spending ✍️"],
+  2: ["দুপুরের খরচটা লিখে নাও ✍️", "Time to write down this afternoon's spending ✍️"],
+  3: ["রাতের খরচটা লিখে নাও ✍️", "Time to write down tonight's spending ✍️"]
+};
 var CORE = ["./", "index.html", "manifest.webmanifest",
             "icons/icon-192.png", "icons/icon-512.png", "icons/logo-transparent.png", "firebase-config.js",
             "icons/cat-food.png", "icons/cat-transport.png", "icons/cat-shopping.png",
@@ -34,8 +39,7 @@ try {
     kkMessaging.onBackgroundMessage(function (payload) {
       var n = (payload && payload.notification) || {};
       var d = new Date();
-      var day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
-      var body = n.body || KK_PUSH_MSGS[day % KK_PUSH_MSGS.length];
+      var body = n.body || kkBelaBody(kkBelaOfHour(d.getHours()) || 3, "bn");
       var title = n.title || "Khoroch Kori";
       var icon = n.icon || "icons/icon-192.png";
       return self.registration.showNotification(title, { body: body, icon: icon, badge: "icons/icon-192.png", tag: "khoroch-push" });
@@ -73,12 +77,18 @@ self.addEventListener("notificationclick", function (e) {
   );
 });
 
-/* Daily reminder (Periodic Sync, best effort): the page mirrors the
-   reminder settings + today's total into IndexedDB ("kk-notif"). When a
-   sync fires after the scheduled time and no reminder went out today,
-   show the notification. Sync timing is decided by the browser. */
+/* Bela reminders (Periodic Sync, best effort): the page mirrors the
+   bela times + per-bela done/fired flags for today into IndexedDB
+   ("kk-notif"). When a sync fires after a bela's time and that bela
+   still has no entry, show that bela's notification. Sync timing is
+   decided by the browser. */
 function kkLocalDate(d) {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function kkBelaOfHour(hr) { if (hr >= 5 && hr < 12) return 1; if (hr >= 12 && hr < 18) return 2; if (hr >= 18) return 3; return 0; }
+function kkBelaBody(b, lang) {
+  var pair = KK_BELA_MSGS[b] || KK_BELA_MSGS[3];
+  return lang === "en" ? pair[1] : pair[0];
 }
 self.addEventListener("periodicsync", function (e) {
   if (e.tag !== "khoroch-daily") return;
@@ -94,31 +104,33 @@ self.addEventListener("periodicsync", function (e) {
       get.onsuccess = function () {
         var c = get.result;
         if (!c || !c.enabled) { resolve(); return; }
-        /* Smart reminder: if an expense was already added today, never remind. */
-        if (c.hasExpense) { resolve(); return; }
         var now = new Date();
         var today = kkLocalDate(now);
-        function due(tstr) {
-          var parts = String(tstr || "21:00").split(":");
-          var s = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +parts[0] || 21, +parts[1] || 0, 0, 0);
+        function due(tstr, defH) {
+          var parts = String(tstr || "").split(":");
+          var hh = parts.length === 2 && /^\d{2}$/.test(parts[0]) ? +parts[0] : defH;
+          var mm = parts.length === 2 && /^\d{2}$/.test(parts[1]) ? +parts[1] : 0;
+          var s = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
           return now.getTime() >= s.getTime();
         }
-        var which = null;
-        if (c.lastFired !== today && due(c.time)) which = "first";
-        else if (c.secondEnabled && c.lastFired2 !== today && due(c.secondTime || "22:00")) which = "second";
-        if (!which) { resolve(); return; }
-        var day = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
-        var body = KK_PUSH_MSGS[day % KK_PUSH_MSGS.length];
-        self.registration.showNotification("Khoroch Kori", { body: body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: which === "first" ? "khoroch-daily" : "khoroch-daily-2" }).then(function () {
+        var bela = 0;
+        if (!c.done1 && c.fired1 !== today && due(c.bela1, 9)) bela = 1;
+        else if (!c.done2 && c.fired2 !== today && due(c.bela2, 14)) bela = 2;
+        else if (!c.done3 && c.fired3 !== today && due(c.bela3, 21)) bela = 3;
+        if (!bela) { resolve(); return; }
+        var body = kkBelaBody(bela, c.lang);
+        self.registration.showNotification("Khoroch Kori", { body: body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "khoroch-bela-" + bela }).then(function () {
           try {
             var tx2 = db.transaction("kv", "readwrite");
-            tx2.objectStore("kv").put({
-              time: c.time, enabled: c.enabled,
-              secondTime: c.secondTime, secondEnabled: c.secondEnabled,
-              todayTotal: c.todayTotal, hasExpense: c.hasExpense, date: c.date,
-              lastFired: which === "first" ? today : (c.lastFired || ""),
-              lastFired2: which === "second" ? today : (c.lastFired2 || "")
-            }, "cfg");
+            var next = {
+              enabled: c.enabled, bela1: c.bela1, bela2: c.bela2, bela3: c.bela3,
+              lang: c.lang, todayTotal: c.todayTotal, date: today,
+              done1: c.done1, done2: c.done2, done3: c.done3,
+              fired1: bela === 1 ? today : (c.fired1 || ""),
+              fired2: bela === 2 ? today : (c.fired2 || ""),
+              fired3: bela === 3 ? today : (c.fired3 || "")
+            };
+            tx2.objectStore("kv").put(next, "cfg");
           } catch (err2) {}
           resolve();
         }).catch(function () { resolve(); });
