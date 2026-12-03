@@ -1,18 +1,18 @@
-// Custom one-off reminder push — Khoroch Kori (v3.9.3).
+// Custom one-off reminder push — Khoroch Kori (v3.9.12).
 // Runs from GitHub Actions every 15 minutes.
 //
 // What it reads: each user's remindAt (users/{uid}.remindAt, an ISO
-// timestamp set from "Remind me at" in the app) + their FCM tokens +
-// whether any entry has TODAY'S date. Nothing else is read, copied,
-// logged or exported — no names, emails, amounts, notes or past
-// expenses leave Firestore.
+// timestamp set from "Remind me at" in the app) + their FCM tokens.
+// Nothing else is read, copied, logged or exported — no names, emails,
+// amounts, notes or past expenses leave Firestore.
 // What it writes: an FCM push (title + one rotating line) to users whose
-// remindAt is due (within the last 15 minutes) and who did NOT add any
-// entry today; remindAt is then cleared (deleted) so it never fires
-// twice. Stale remindAt values (older than 15 minutes, e.g. a run was
-// delayed) are cleared without sending. Dead FCM tokens
-// (registration-token-not-registered) are deleted so future runs stay
-// clean.
+// remindAt is due (within the last 15 minutes). An explicit "Remind me
+// at" always fires, even if the user already added an entry today
+// (v3.9.12 — the user asked for it on purpose). remindAt is then
+// cleared (deleted) so it never fires twice. Stale remindAt values
+// (older than 15 minutes, e.g. a run was delayed) are cleared without
+// sending. Dead FCM tokens (registration-token-not-registered) are
+// deleted so future runs stay clean.
 //
 // Needs: FIREBASE_SERVICE_ACCOUNT env var = the Firebase service-account
 // JSON (GitHub secret — same secret as the daily reminder workflow).
@@ -110,14 +110,8 @@ async function main() {
       continue;
     }
 
-    // Today's-date check only: did this user add ANY entry dated today?
-    const txns = Array.isArray(data.txns) ? data.txns : [];
-    const hasToday = txns.some((t) => t && t.date === today);
-    if (hasToday) {
-      skippedAlreadyTracked += 1;
-      try { await u.ref.update({ remindAt: admin.firestore.FieldValue.delete() }); } catch (e) { /* ignore */ }
-      continue;
-    }
+    // v3.9.12: no entry check — an explicit "Remind me at" always fires,
+    // even if the user already added an entry today.
 
     const tokensSnap = await u.ref.collection('fcmTokens').get();
     const tokens = tokensSnap.docs.map((d) => d.id).filter(Boolean);
