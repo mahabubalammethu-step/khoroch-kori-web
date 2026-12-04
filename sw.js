@@ -1,4 +1,4 @@
-/* Khoroch Kori service worker — v25.
+/* Khoroch Kori service worker — v26.
    index.html is NETWORK-FIRST (with cache fallback): a new version must
    reach the phone instead of a stale cached copy. The rest of the app
    shell stays cache-first; Google Fonts stay network-first.
@@ -6,7 +6,7 @@
    clicks, and the daily reminder via Periodic Sync (best effort, local
    only — the browser decides when a sync runs, so it may fire late or
    not at all while the phone/browser is off). */
-var CACHE = "khoroch-kori-v25";
+var CACHE = "khoroch-kori-v26";
 /* Bela reminder copy (v3.9.8) — one line per bela, [Bengali, English];
    the page mirrors the user's language into IndexedDB ("kk-notif") so
    the service worker can pick the right one. The GitHub Action carries
@@ -154,6 +154,13 @@ self.addEventListener("fetch", function (e) {
     return;
   }
   var isPage = e.request.mode === "navigate" || url.pathname === "/" || url.pathname.endsWith("/index.html");
+  if (url.pathname.endsWith("/apk-version.json") || url.pathname.endsWith(".apk")) {
+    // v3.9.13: APK update manifest + APK file — always straight from the
+    // network, never cached. A stale manifest would hide a new APK
+    // release, and the 5 MB APK must never land in the SW cache.
+    e.respondWith(fetch(e.request));
+    return;
+  }
   if (isPage) {
     // The app page itself: network first so updates actually reach the
     // phone; fall back to the cached copy when offline.
