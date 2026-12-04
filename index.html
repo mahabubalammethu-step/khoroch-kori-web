@@ -229,7 +229,7 @@ html[data-theme="dark"] .theme-toggle .tt-moon{display:none}
 @media (prefers-color-scheme: dark){.menu-panel{background:rgba(22,35,31,.62);border-color:rgba(255,255,255,.12);box-shadow:0 16px 40px rgba(0,0,0,.5)}}
 @keyframes menupop{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
 .menu-item{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:var(--ink);border-radius:12px;padding:12px 14px;min-height:52px;font-weight:700;font-size:15.5px;text-align:left;text-decoration:none;box-sizing:border-box}
-.menu-item[hidden],.web-apk-btn[hidden],#menuApkNote[hidden]{display:none}
+.menu-item[hidden],.web-apk-btn[hidden]{display:none}
 .menu-item:active{background:var(--surface2)}
 .menu-item .mi-ic{font-size:20px;width:28px;text-align:center;flex:none}
 .menu-item .mi-arrow{margin-left:auto;color:var(--muted)}
@@ -718,7 +718,6 @@ html[data-theme="dark"]{--surface:rgba(22,35,31,.88);--surface2:rgba(29,47,42,.8
     <button type="button" class="menu-item" data-menu="notif"><span class="mi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span><span data-i="menuNotif">নোটিফিকেশন</span><span class="mi-arrow">›</span></button>
     <button type="button" class="menu-item" data-menu="autopay"><span class="mi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span><span data-i="menuAutoPay">অটো পেমেন্ট · bKash</span><span class="mi-arrow">›</span></button>
     <a class="menu-item" id="menuApkDownload" href="apk/khoroch-kori.apk" download="Khoroch-Kori.apk" hidden><span class="mi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span data-i="menuApkDownload">Android APK ডাউনলোড করো</span><span class="muted" id="menuApkVer" style="margin-left:auto;font-size:11.5px;font-weight:700"></span><span class="mi-arrow" style="margin-left:6px">⬇</span></a>
-    <div id="menuApkNote" class="muted" data-i="menuApkNote" style="font-size:11.5px;line-height:1.45;padding:2px 14px 8px" hidden>১০০% নিরাপদ (Not harmful) — Play Store-এর বাইরের যেকোনো APK-তেই ব্রাউজার এই সাধারণ সতর্কতা দেখায়; নিশ্চিন্তে Download anyway দিয়ে ইনস্টল করুন।</div>
     <button type="button" class="menu-item" data-menu="privacy"><span class="mi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span data-i="menuPrivacy">ডেটা ও প্রাইভেসি</span><span class="mi-arrow">›</span></button>
     <button type="button" class="menu-item" data-menu="about"><span class="mi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span><span data-i="menuAbout">অ্যাবাউট</span><span class="mi-arrow">›</span></button>
     <button type="button" class="menu-item" id="menuItemAnalytics" data-menu="analytics" hidden><span class="mi-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></span><span data-i="menuAnalytics">Analytics</span><span class="mi-arrow">›</span></button>
@@ -1794,10 +1793,9 @@ function updateInstallUI(){
  document.querySelectorAll(".install-btn").forEach(function(b){b.hidden=installed});
  document.querySelectorAll(".install-done").forEach(function(el){el.hidden=!installed});
  if(installed){document.querySelectorAll(".install-steps").forEach(function(el){el.hidden=true})}
- var mad=$("menuApkDownload"),aad=$("aboutApkDownload"),mn=$("menuApkNote"),an=$("aboutApkNote");
+ var mad=$("menuApkDownload"),aad=$("aboutApkDownload"),an=$("aboutApkNote");
  if(mad)mad.hidden=inNative;
  if(aad)aad.hidden=inNative;
- if(mn)mn.hidden=inNative;
  if(an)an.hidden=inNative;
  if(!inNative)syncWebApkMeta();
 }
@@ -1809,7 +1807,7 @@ document.querySelectorAll(".install-btn").forEach(function(b){b.addEventListener
  if(deferredPrompt){var p=deferredPrompt;deferredPrompt=null;p.prompt();if(p.userChoice){p.userChoice.then(function(){updateInstallUI()})}return}
  toast(t("installTip"));
 })});
-var APP_VERSION="4.0.12";
+var APP_VERSION="4.0.13";
 /* --- Sticky header frosted glass blur on scroll --- */
 (function(){
   var hdr=$("appTopBar");if(!hdr)return;
