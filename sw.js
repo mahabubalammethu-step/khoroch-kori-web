@@ -6,7 +6,7 @@
    clicks, and the daily reminder via Periodic Sync (best effort, local
    only — the browser decides when a sync runs, so it may fire late or
    not at all while the phone/browser is off). */
-var CACHE = "khoroch-kori-v40";
+var CACHE = "khoroch-kori-v41";
 /* Bela reminder copy (v3.9.8) — one line per bela, [Bengali, English];
    the page mirrors the user's language into IndexedDB ("kk-notif") so
    the service worker can pick the right one. The GitHub Action carries
